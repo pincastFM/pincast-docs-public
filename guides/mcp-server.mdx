@@ -1,0 +1,104 @@
+---
+title: "The Pincast MCP server"
+description: "Tools for your coding agent: search these docs, explain an error code, and write and read a test app's sets and collects."
+---
+
+The Pincast MCP server gives a coding agent tools for building on Pincast. It searches these docs, explains an error code, lists the apps on Pincast, and registers and reads a test app's sets and collects. It takes test keys only, so nothing an agent writes through it is live data.
+
+The server runs at `https://mcp.pincast.fm/mcp`, over MCP's Streamable HTTP transport, and the official MCP Registry lists it as `fm.pincast/mcp`. It holds no key of its own and keeps no sessions.
+
+## Add it to Claude Code
+
+```sh
+claude mcp add -t http -s user pincast https://mcp.pincast.fm/mcp
+```
+
+`-t http` picks the HTTP transport. With `-s` as above, the server is there in every project on your machine. Leave `-s` off to add it to this project only.
+
+To send your test app's key with every call, add it as a header:
+
+```sh
+claude mcp add -t http -s user pincast https://mcp.pincast.fm/mcp -H "X-Pincast-Key: pck_test-..."
+```
+
+Without the header, the agent passes the key with each call. That's how it works when the agent makes its own test app during the run, [below](#how-an-agent-gets-a-test-key).
+
+## Other clients
+
+A client that speaks MCP's Streamable HTTP transport uses the same address. In a project's `.mcp.json`, which Claude Code also reads, the entry looks like this:
+
+```json .mcp.json
+{
+  "mcpServers": {
+    "pincast": {
+      "type": "http",
+      "url": "https://mcp.pincast.fm/mcp",
+      "headers": { "X-Pincast-Key": "pck_test-..." }
+    }
+  }
+}
+```
+
+Leave `headers` out to have the agent pass the key with each call. Another client keeps its servers in settings of its own: give it the same address, and the same header if you want one.
+
+## The tools
+
+| Tool | Key | What it does |
+| :- | :- | :- |
+| `search_docs` | None | Searches these docs and answers the best sections, each with its title, its address and a short excerpt |
+| `get_error` | None | Takes an error code, or a whole error message, and answers its status, what it means, its fix and the pages that mention it. A code it doesn't know gets the list of every code |
+| `list_apps` | None | Lists the apps in Pincast's public directory, from `GET /apps` |
+| `start_test_app` | None | Answers the command that makes a test app on the agent's own machine. It calls nothing |
+| `put_set` | Test | Registers a set or updates it, with any cards to add or change, through `PUT /sets/{set}` |
+| `record_collect` | Test | Records that a test person collected a card, through `POST /sets/{set}/collects` |
+| `get_set` | Test | Reads a set back: its name and meta, its active cards by type, its collects and players, and whether it lists |
+| `get_collects` | Test | Reads the cards one test person holds in a set |
+| `get_claim_link` | Test | Says where the test app's claim link was printed and what claiming does. It calls nothing |
+
+The two writes go through the [typed package](/guides/typed-package), which puts an `Idempotency-Key` on each call, so a retry it makes on its own can't count twice. A `record_collect` call without `at` counts one more collect each time, so an agent that sends one again should send `at`.
+
+## How an agent gets a test key
+
+Pincast limits test apps by the address that asks: one source can make 2 every 10 minutes. If the server made them, every agent using it would share those 2. So `start_test_app` makes no app. It hands the agent a command to run on its own machine, where the agent's own address counts:
+
+1. The agent calls `start_test_app`, with a folder name if it wants one.
+2. It runs the command the tool answers: `npx @pincast/cli init`, with the folder and the command's JSON option. The command copies the starter app into the folder, makes the test app, saves its key in the folder's `.env`, and prints [one JSON object](/guides/pincast-command#json-output). It never prints the key.
+3. It reads the key from the folder's `.env`, the line `PINCAST_KEY=pck_test-...`.
+4. It passes that key as the `key` argument of `put_set`, `record_collect`, `get_set`, `get_collects` and `get_claim_link`. When a header and an argument both carry a test key, the argument is used.
+
+The agent needs permission to run `npx` and to read `.env` in the new folder. The tool also answers a way without Node, `curl -X POST https://api.pincast.fm/v1/test-apps`, whose answer holds the key itself.
+
+The claim link is printed once, as `claimUrl`, and saved in `.env` as `PINCAST_CLAIM_URL`. Pincast keeps only a hash of its code, so `get_claim_link` can't fetch the link again. It says where the link went and what claiming does. A test app ends after 7 days unless someone claims it: [Test and live](/concepts/test-and-live) has the rest.
+
+## Test keys only
+
+The server refuses every key that isn't a test key, on reads as well as writes, before it calls Pincast. A test key's app id starts `test-`, as in `pck_test-k3f7x2m4qa_...`.
+
+That makes one rule you can check: this server never holds a live key. The key an agent uses ends up in its transcript once it reads `.env`, and a test key there reaches only a test app and test people. A live key belongs on your own server, with the [typed package](/guides/typed-package) or the [`pincast` command](/guides/pincast-command).
+
+| Code | When |
+| :- | :- |
+| `key_missing` | A tool that needs a key got none. The answer points at `start_test_app` |
+| `key_invalid` | The key doesn't read as a Pincast key |
+| `live_key_refused` | A live key came, in the header or the argument. It refuses the call even when the argument holds a test key |
+| `test_person_required` | `get_collects` or `record_collect` named a person whose id doesn't start `test_` |
+
+No refusal repeats the key or any part of it. When Pincast itself refuses a call, the agent gets the refusal's code, message and fix.
+
+## What no tool does
+
+- Record a collect for a real person, or with a live key.
+- Ask for a review, or take an app live.
+- Make, replace or revoke a key.
+- Read or change anything about payouts.
+
+Those stay with you: on the [dashboard](https://pincast.fm/developers/dashboard), or on your own server with a live key.
+
+## Two limits
+
+- `get_collects` reads one person at a time. The API has no call that lists a set's collects across people, so the tool takes one test person's id, or up to three ids of the same person. For a set's totals, `get_set` has its collects and players.
+- `get_set` answers counts, not cards: the active cards by type, the collects and the players. No call lists a set's cards one by one.
+
+## What it logs
+
+One line for each request: the method, the path without its query string, the status and the time taken. Never a header, a body, a tool's arguments, a key or an error's text.

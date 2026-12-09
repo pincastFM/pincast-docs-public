@@ -115,6 +115,15 @@
       "mark": "response",
       "schema": "AppsResponse"
     },
+    { "page": "guides/mcp-server.mdx", "n": 0, "first": "claude mcp add -t http -s user pincast https://mcp.pincast.f", "mark": "skipped", "reason": "Changes Claude Code's own settings. S4-H1 ran it with Claude Code in a throwaway home folder", "syntax": true },
+    { "page": "guides/mcp-server.mdx", "n": 1, "first": "claude mcp add -t http -s user pincast https://mcp.pincast.f", "mark": "skipped", "reason": "Changes Claude Code's own settings. S4-H1 ran it with Claude Code in a throwaway home folder", "syntax": true },
+    {
+      "page": "guides/mcp-server.mdx",
+      "n": 2,
+      "first": "{",
+      "mark": "skipped",
+      "reason": "A settings file for an MCP client, not an API answer"
+    },
     { "page": "guides/pincast-command.mdx", "n": 0, "first": "npx @pincast/cli init my-app", "mark": "skipped", "reason": "Makes a test app through the no-account route, which the samples never call. create-pincast's and pincast-cli's own tests cover it", "syntax": true },
     { "page": "guides/pincast-command.mdx", "n": 1, "first": "npm install -g @pincast/cli", "mark": "skipped", "reason": "A global install would change the machine: the runner installs @pincast/cli itself", "syntax": true },
     { "page": "guides/pincast-command.mdx", "n": 2, "first": "pincast init my-app", "mark": "skipped", "reason": "Makes a test app through the no-account route, which the samples never call. create-pincast's and pincast-cli's own tests cover it", "syntax": true },

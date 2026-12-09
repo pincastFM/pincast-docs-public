@@ -1,6 +1,6 @@
 ---
 title: "Changelog"
-description: "Dated changes to the API, the kit, the typed package and the command."
+description: "Dated changes to the API, the kit, the typed package, the command and the MCP server."
 ---
 
 Dates are Eastern time. An addition comes in a new minor version. A change that would break your code comes only with a new major, or with a new minor while a tool is at 0.x, as [Versions](/api-reference/versioning) explains. Your code should ignore fields and values it doesn't know.
@@ -28,7 +28,125 @@ Later that day, the address `https://api.pincast.fm/v1` and the `X-Pincast-Key` 
 
 ## The kit
 
-`@pincast/placecard-kit`, the card table for a Vue 3 app ([guide](/guides/card-table)).
+`@pincast/placecard-kit`, the card table for a Vue 3 app ([guide](/guides/card-table)). It has two lines on npm: the main line, under the `latest` tag, and the 1.6 line, under `kit-1-6`, for apps that stay on 1.6.
+
+### 1.19.0, 2026-12-08
+
+Fixes to the Studio face, and three additions that do nothing until you use them. The Studio face changes in two places. The copyright line on its back no longer cuts off the tops and tails of its letters at widths from 150 to 274 px, and a held Studio card with no `find` stamps its first-find date alone, centered where the number goes. A face that sets `labels.no` to a word of its own keeps its old stamp. Every other face is unchanged.
+
+- `find: false` marks a card that's never numbered. It prints no "No.", and once held, it stamps its date alone. 1.18.0 read `false` as the number 0.
+- `openBack: true` on a Studio card that isn't held opens its back for an editor, with its stats and its story. Set it on your server, and only for an editor.
+- `TtEditorTag` is the EDITOR tag beside an editor's name on a post. The tokens `--tt-mod-editor` and `--tt-mod-editor-ink` color it.
+
+### 1.18.0, 2026-12-08
+
+The card's dynamics. Each one is off until you set it, and a card that sets none renders as it did in 1.17.0.
+
+- Photos: `imgFor` on `TtFace` and `TtCard` gives the photo's address for the size of its box, and `imgHero` loads it first. Three card fields go with it: `imgFocus` (the photo's focus point), `caption` (a chip on the photo) and `creditHref` (a link for the credit).
+- `stampIn` on `TtCard` lands the stamp as the card mounts, and `stamp()` lands it when you choose.
+- `readBack: 'all'` gives the reader every tap on the back. `keyFocus` moves focus to the first link or button after a turn by Enter or Space.
+- `TtCard` emits `turnstart` inside the person's tap, so your page can prime a sound on iOS. `useTtStory` plays a card's story and takes `turnstart` to prime it.
+- `largeText` on `TtFace` and `TtCard` sets the small type larger.
+
+### 1.17.0, 2026-12-08
+
+A card's dates in its own time zone. Give a card a `tz`, or pass `tz` in the `registry` options, and its dates print as the day in that zone. Without `tz`, every date and face is as it was.
+
+### 1.16.0, 2026-12-08
+
+The emergence: when a player reaches a stop, the card rises out of the stop's pin on the map, and goes back into it when they move on. It comes in three parts that work alone or together: `ttCardRect` in `core` places the card, `arriveCamera` in `nav` moves the map, and `TtEmerge` grows the card. A table that uses none of them renders as before.
+
+### 1.15.0, 2026-12-08
+
+Landing by linger and tap, in the `arrival` subpath. A player who stays close to a place for a few seconds, or taps its mark from nearby, lands there, and `landStep` tells your page when. A rule with no `land` takes the default numbers, and `land: false` turns landing off. The checks you already call never read `land`, so their verdicts are unchanged. Two things can still reach your code:
+
+- `placecardRule` now returns a `land` key, so code that compares its whole result sees one more key.
+- A 1.14.0 `arrivalRuleErrors` calls `land` an unknown key. If your app checks other apps' rules, move to 1.15.0 before any of them sets `land`.
+
+### 1.14.0, 2026-12-08
+
+One-tap Share, in the new `share` subpath. Its functions open the device's share sheet with a card's image as a file and a caption that ends in the card's link, and can copy the caption for apps that drop it. The kit draws no Share button, so nothing changes until your app calls them.
+
+### 1.13.0, 2026-11-29
+
+Three more planner options. `paceArrive` spaces a path's cards by the time from one arrival to the next, and `paceAddMin` takes, along a line, the card that adds the least to the trip. On `TtPath`, `headTotal` makes the summary's number the whole trip with its stops. With all three off, every plan and the markup are 1.12.0's.
+
+### 1.12.0, 2026-11-28
+
+`paceSpaced` keeps a path's cards at least a pace's distance apart. On `TtPath`, `startEmpty` lets a trip to a destination start with no card on the way, and `arriveFit` sets Arrive by's first time to now plus the planned trip, rounded up to the next quarter hour. An app that passes none of them gets what 1.11.0 gave.
+
+### 1.11.0, 2026-11-28
+
+A pace for a path's cards, and a planner that asks for the destination first.
+
+- `paceMin` on `solvePath`: at most one card for each `paceMin` minutes of the trip.
+- On `TtPath`: `whenPicker` opens the time picker on the first tap, `destinationFirst` adds a To row for the destination, and `noDestination` holds the state of its No destination box. Five new labels go with them.
+
+Each is off until you pass it, and an app that passes none gets 1.10.0's plans and markup.
+
+### 1.10.0, 2026-11-28
+
+How a transit path asks your router, with `transitAsk`. Legs shorter than its `walkUnderM` are walked on an estimate, without asking the router. With `arriveByRetry`, an Arrive by that the router finds no way to meet is asked again as a Leave at. Without `transitAsk`, the router gets the same requests as in 1.9.0.
+
+### 1.9.0, 2026-11-27
+
+The route controls after their design review. An app that uses 1.8.0's controls or the player's own stops sees these changes:
+
+- Add stop is now the last row of the stops list. The Stops row under End is gone, and `labels.stops` is still accepted but no longer read.
+- Each of the player's own stops gets its own leg, so a plan with them gives its cards different legs than 1.8.0 did. A plan without them is unchanged.
+- With a time rule picked, the summary adds a line of leave and arrive times (`labels.leaveArrive`). The line for a time that can't be met reads "Leave now · Arrive 2:40 PM", where it read "Leave now, arrive 2:40 PM".
+- Escape closes an open search before the panel.
+
+An app that passes none of 1.8.0's props, and plans with no stops of the player's own, gets what it got before.
+
+### 1.8.0, 2026-11-27
+
+The planner's route controls on `TtPath`: the mode, the time rule, a line that says when a time can't be met, the player's own stops in the list, and the rides on a transit leg. Each is off until you pass its prop, so an app that passes none renders what 1.7.0 rendered. `planner` adds the clock helpers `wallOf`, `epochOf` and `clockAt`.
+
+### 1.7.0, 2026-11-27
+
+Routing in the planner.
+
+- Two more modes, `run` and `transit`, the second through your own router. `walk` is still the default.
+- A path's time rule, `when`: leave now, leave at or arrive by. A rule that can't be met throws a `WhenError`.
+- The player's own stops, `vias`, with cards filling in between.
+- Helpers for an OpenTripPlanner 2.x server. The kit still fetches nothing.
+
+A request that names none of these plans as 1.6.2 did. Two things may need a change. `Mode` has two more members, so an exhaustive `Record<Mode, ...>` in your code fails its type check until it adds `run` and `transit`. And a 1.6.2 validator refuses a record whose mode is `run` or `transit`, so an app that checks other apps' records moves to 1.7.0 first.
+
+### 1.6.9, 2026-12-08
+
+On the 1.6 line only: 1.19.0 doesn't have these. Each is off until your app uses it, and with none of them every table and face renders as in 1.6.8.
+
+- A route hand in the order your app sets: an entry takes an optional `meta`, `handReplace` and `handSetMeta` change entries, and `useTtHand` adds `reorder`, `replace` and `setMeta`.
+- A card's `area`: the table can group and filter by it.
+- A filter by your cards' `flags`. With only one flag, it's a single chip that turns on and off.
+- `dealPath` in `planner` deals a walkable route from your cards.
+- `editable` on `TtPath` lets the player reorder, swap and remove stops.
+
+### 1.6.8, 2026-12-05
+
+1.19.0's editor parts for the 1.6 line: `openBack` on a Studio card, and `TtEditorTag` with its two tokens. With `openBack` unset, every face renders as in 1.6.7.
+
+### 1.6.7, 2026-12-05
+
+1.19.0's Studio fixes and `find: false`, for the 1.6 line. The Studio face changes as 1.19.0 says: the copyright line on the back, and the stamp of a held card with no `find`. Other faces are as they were.
+
+### 1.6.6, 2026-12-05
+
+1.18.0's card dynamics, for the 1.6 line. Each is off until you set it.
+
+### 1.6.5, 2026-12-05
+
+A card's dates in its time zone, as in 1.17.0. Without `tz`, nothing changes.
+
+### 1.6.4, 2026-12-05
+
+The emergence from 1.16.0. New parts only, so a table that uses none of them renders as before.
+
+### 1.6.3, 2026-12-04
+
+Landing by linger and tap, as in 1.15.0, and nothing else from 1.7.0 to 1.15.0. `placecardRule` returns a `land` key, and an app that checks other apps' rules moves to 1.6.3 before any of them sets `land`. No face changes.
 
 ### 1.6.2, 2026-11-24
 
@@ -57,3 +175,11 @@ The first version on npm.
 ### 0.1.0, 2026-11-25
 
 The first version on npm. create-pincast 0.2.0 came out the same day and installs `@pincast/cli` 0.1.0, so `npm create pincast` makes the starter app with the command's `init` code.
+
+## The MCP server
+
+The Pincast MCP server at `https://mcp.pincast.fm/mcp`, with tools for a coding agent ([guide](/guides/mcp-server)).
+
+### 0.2.0, 2026-12-08
+
+The first version running. The official MCP Registry lists it as `fm.pincast/mcp`. No 0.1.0 came out.

@@ -1,6 +1,6 @@
 ---
 name: pincast
-description: Call the Pincast Placecard API at api.pincast.fm/v1 from a server, to register card sets and cards, record that a person collected a card, read what a person holds, link a person who signed in through id.pincast.fm, and move a guest's cards to them. Covers the typed package @pincast/api and the pincast command (@pincast/cli). Use when code calls api.pincast.fm, imports @pincast/api, runs pincast or npx @pincast/cli, sends an X-Pincast-Key header, or adds card collecting to an app built on Pincast.
+description: Call the Pincast Placecard API at api.pincast.fm/v1 from a server, to register card sets and cards, record that a person collected a card, read what a person holds, link a person who signed in through id.pincast.fm, and move a guest's cards to them. Covers the typed package @pincast/api, the pincast command (@pincast/cli) and the Pincast MCP server. Use when code calls api.pincast.fm, imports @pincast/api, runs pincast or npx @pincast/cli, sends an X-Pincast-Key header, or adds card collecting to an app built on Pincast.
 ---
 
 # Pincast Placecard API
@@ -16,12 +16,13 @@ Placecard is Pincast's card registry. An app registers its card sets and cards, 
 5. The API has eight calls: six take the app key, the list of apps is public, and `POST /test-apps` needs no key or account. Check the reference before calling any other path: https://docs.pincast.fm/api-reference/introduction.
 6. No API call deletes anything. Retire a card by sending it with `"status": "retired"`; the people who hold it keep it.
 
-## Two tools, by where the code runs
+## Three tools, by where the code runs
 
-1. On the developer's machine or in CI: the `pincast` command, `npx @pincast/cli`. `init` makes a test app with no account. `sets put`, `sets get`, `collect` and `collects` send and read data with the key in `.env`. It never prints a key and never prompts, and with its JSON option it prints one JSON object. Guide: https://docs.pincast.fm/guides/pincast-command.
-2. In the app's server code: the typed package, `@pincast/api`. One method for each call, the key in `X-Pincast-Key`, an `Idempotency-Key` on each write, a 429 or 503 waited out, and every failure a `PincastError` with `code`, `field` and `fix`. It refuses any key in a web page. Guide: https://docs.pincast.fm/guides/typed-package.
+1. While you build: the Pincast MCP server, at `https://mcp.pincast.fm/mcp`. It searches the docs (`search_docs`), explains an error code (`get_error`), and registers and reads a test app's sets and collects (`put_set`, `record_collect`, `get_set`, `get_collects`). It takes test keys only. To make a test app, call `start_test_app`, run the command it answers on this machine, read `PINCAST_KEY` from the new folder's `.env`, and pass it as the tools' `key` argument. Guide: https://docs.pincast.fm/guides/mcp-server.
+2. On the developer's machine or in CI: the `pincast` command, `npx @pincast/cli`. `init` makes a test app with no account. `sets put`, `sets get`, `collect` and `collects` send and read data with the key in `.env`. It never prints a key and never prompts, and with its JSON option it prints one JSON object. Guide: https://docs.pincast.fm/guides/pincast-command.
+3. In the app's server code: the typed package, `@pincast/api`. One method for each call, the key in `X-Pincast-Key`, an `Idempotency-Key` on each write, a 429 or 503 waited out, and every failure a `PincastError` with `code`, `field` and `fix`. It refuses any key in a web page. Guide: https://docs.pincast.fm/guides/typed-package.
 
-A live key goes only in the command or the package, on a machine you control.
+A live key goes only in the command or the package, on a machine you control. Never give one to the MCP server.
 
 ## The eight calls
 

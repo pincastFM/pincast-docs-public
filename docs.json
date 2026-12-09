@@ -65,6 +65,7 @@
           "guides/directory-and-placecard",
           "guides/typed-package",
           "guides/pincast-command",
+          "guides/mcp-server",
           "guides/agents"
         ]
       },

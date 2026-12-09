@@ -20,10 +20,11 @@ Docs: https://docs.pincast.fm. The API reference, with every call: https://docs.
 - To get a test key, run `npx @pincast/cli init my-app` or `npm create pincast`, call `POST /test-apps`, or make one on the dashboard at https://pincast.fm/developers/dashboard. Both commands save the key in `.env` as `PINCAST_KEY` and never print it. A live key comes from taking the app live on the dashboard. Steps: https://docs.pincast.fm/quickstart.
 - There are no webhooks. The card table is a public npm package, `@pincast/placecard-kit`, and it draws what your server fetched: https://docs.pincast.fm/guides/card-table. The API has eight calls: six take the app key, `GET /apps` is public, and `POST /test-apps` needs no key or account. Check the reference before calling any other path.
 
-### Two tools, by where the code runs
+### Three tools, by where the code runs
+- While you build: the Pincast MCP server, at https://mcp.pincast.fm/mcp. It searches the docs (`search_docs`), explains an error code (`get_error`), and registers and reads a test app's sets and collects (`put_set`, `record_collect`, `get_set`, `get_collects`). Test keys only. To make a test app, call `start_test_app`, run the command it answers on this machine, read `PINCAST_KEY` from the new folder's `.env`, and pass it as the tools' `key` argument. Guide: https://docs.pincast.fm/guides/mcp-server.
 - On the developer's machine or in CI: the `pincast` command, `npx @pincast/cli`. `init` makes a test app with no account. `sets put`, `sets get`, `collect` and `collects` send and read data with the key in `.env`. It never prints a key and never prompts, and with its JSON option it prints one JSON object. Guide: https://docs.pincast.fm/guides/pincast-command.
 - In the app's server code: the typed package, `@pincast/api`. One method for each call, the key in `X-Pincast-Key`, an `Idempotency-Key` on each write, a 429 or 503 waited out, and every failure a `PincastError` with `code`, `field` and `fix`. It refuses any key in a web page. Guide: https://docs.pincast.fm/guides/typed-package.
-- A live key goes only in the command or the package, on a machine you control.
+- A live key goes only in the command or the package, on a machine you control. Never give one to the MCP server.
 
 ### The eight calls
 - `PUT /sets/{set}`: register a set and its cards, or update them. A card left out is kept.
@@ -51,5 +52,7 @@ Docs: https://docs.pincast.fm. The API reference, with every call: https://docs.
 - Send `at` with every collect. Without it, each resend is a new time and counts as another collect.
 - Each key takes 600 calls a minute, and the key from `POST /test-apps` takes 60. On 429 `rate_limited`, 429 `quota_exceeded` or 503 `signin_check_unavailable`, wait the seconds in `Retry-After`, then send the same call once. A 500 is safe to send again later.
 ```
+
+To give your agent tools as well as rules, add the [Pincast MCP server](/guides/mcp-server).
 
 The section changes when the API does. When your agent hits a call or a field it doesn't know, the [API reference](/api-reference/introduction) has the current answer, and the [Errors](/api-reference/errors) page has every code.
