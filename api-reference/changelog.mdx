@@ -114,6 +114,14 @@ Routing in the planner.
 
 A request that names none of these plans as 1.6.2 did. Two things may need a change. `Mode` has two more members, so an exhaustive `Record<Mode, ...>` in your code fails its type check until it adds `run` and `transit`. And a 1.6.2 validator refuses a record whose mode is `run` or `transit`, so an app that checks other apps' records moves to 1.7.0 first.
 
+### 1.6.10, 2026-12-09
+
+The walking camera in `nav`, on the 1.6 line. The main line doesn't have it yet. No face, markup or record changes.
+
+- Real walking beats the route. When the walker's last 15 m of travel runs 60 degrees or more off the route ahead, the map turns to the way they're walking and the dot shows the GPS fix, not the point on the route. The route takes over again once the walker is under 40 degrees off it, or follows it again. Corners never count, so the map still turns early at a corner, and standing still keeps the map's heading. This one has no option: it applies to every walk player that uses `createNavFollower`.
+- `onRelock`, `relockMs` and `relockM` on `createNavFollower`: while your page has the camera unlocked, the follower calls `onRelock` once nobody has touched the map for `relockMs` (8 seconds) and the walker has gone `relockM` (10 m). Pass your Recenter. Unset, the follower never recenters by itself, as in 1.6.9.
+- `createMoveHeading` gives the walker's real direction from recent GPS fixes, for a page that turns the map while the follower is stopped.
+
 ### 1.6.9, 2026-12-08
 
 On the 1.6 line only: 1.19.0 doesn't have these. Each is off until your app uses it, and with none of them every table and face renders as in 1.6.8.
