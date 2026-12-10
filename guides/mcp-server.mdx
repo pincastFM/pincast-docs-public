@@ -23,6 +23,13 @@ claude mcp add -t http -s user pincast https://mcp.pincast.fm/mcp -H "X-Pincast-
 
 Without the header, the agent passes the key with each call. That's how it works when the agent makes its own test app during the run, [below](#how-an-agent-gets-a-test-key).
 
+To add the server and the Pincast skill in one install, use the Pincast plugin. The [skill](/guides/agents#install-the-pincast-skill) gives your agent the rules for calling the API before it writes any code.
+
+```sh
+claude plugin marketplace add pincastFM/skills
+claude plugin install pincast@pincast
+```
+
 ## Other clients
 
 A client that speaks MCP's Streamable HTTP transport uses the same address. In a project's `.mcp.json`, which Claude Code also reads, the entry looks like this:

@@ -1,0 +1,23 @@
+---
+title: "Example apps"
+description: "Three small card apps made with create-pincast. Each checks in its own way that a person is at the place, then records the card with Pincast."
+---
+
+Each example is a whole app under the MIT license. Pincast doesn't check where a person is, so each app makes that check itself, then records the card with Pincast, and the [kit's card table](/guides/card-table) shows it.
+
+- [Park trail](https://github.com/pincastFM/pincast-park-trail-example): a card at each of eight stops on a park trail. When a person taps Check in, the server checks that the phone is within 60 m of the stop.
+- [Mural walk](https://github.com/pincastFM/pincast-mural-walk-example): a card at each mural on a walk. A person types the code on the plaque beside the mural, or scans its QR code, and the server checks the code. It never asks for the phone's location.
+- [Tour stamps](https://github.com/pincastFM/pincast-tour-stamps-example): a guide holds up a QR stamp on a phone at each stop, and everyone in the group who scans it collects that stop's card. Each stamp lasts ten minutes.
+
+## Run one
+
+You need Node 20.12 or later, and no key or account.
+
+```sh
+git clone https://github.com/pincastFM/pincast-park-trail-example
+cd pincast-park-trail-example
+npm ci
+npm run dev
+```
+
+With no key, the app never calls Pincast: the check still runs and says what it would record. To record real collects, run `npm run setup`. It makes a test app with no account and saves the key in `.env` without printing it. Each example's README has the rest, including how to try it on a phone.

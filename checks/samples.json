@@ -40,7 +40,10 @@
       "schema": "Error"
     },
     { "page": "api-reference/introduction.mdx", "n": 0, "first": "curl https://api.pincast.fm/v1/sets/central-park-trees \\", "mark": "runs" },
+    { "page": "examples.mdx", "n": 0, "first": "git clone https://github.com/pincastFM/pincast-park-trail-ex", "mark": "skipped", "reason": "Clones an example repository onto the reader's machine, then starts a dev server, which doesn't exit. The example's own tests cover it", "syntax": true },
     { "page": "guides/agents.mdx", "n": 0, "first": "## Pincast Placecard API", "mark": "skipped", "reason": "An AGENTS.md section for the reader's own repository: rules in prose, nothing to run" },
+    { "page": "guides/agents.mdx", "n": 1, "first": "npx skills add pincastFM/skills", "mark": "skipped", "reason": "Changes the reader's machine: installs the skill into the agent's skills folder. The adoption lane ran it from a clean home folder on 12-10", "syntax": true },
+    { "page": "guides/agents.mdx", "n": 2, "first": "claude plugin marketplace add pincastFM/skills", "mark": "skipped", "reason": "Changes Claude Code's own settings. The adoption lane ran it from a clean home folder on 12-10", "syntax": true },
     { "page": "guides/card-table.mdx", "n": 0, "first": "npm init -y", "mark": "skipped", "reason": "The folder holds create-pincast's template packages, which include these: the kit 1.6.0, vue 3, vite 5 and @vitejs/plugin-vue 5", "syntax": true },
     {
       "page": "guides/card-table.mdx",
@@ -117,9 +120,10 @@
     },
     { "page": "guides/mcp-server.mdx", "n": 0, "first": "claude mcp add -t http -s user pincast https://mcp.pincast.f", "mark": "skipped", "reason": "Changes Claude Code's own settings. S4-H1 ran it with Claude Code in a throwaway home folder", "syntax": true },
     { "page": "guides/mcp-server.mdx", "n": 1, "first": "claude mcp add -t http -s user pincast https://mcp.pincast.f", "mark": "skipped", "reason": "Changes Claude Code's own settings. S4-H1 ran it with Claude Code in a throwaway home folder", "syntax": true },
+    { "page": "guides/mcp-server.mdx", "n": 2, "first": "claude plugin marketplace add pincastFM/skills", "mark": "skipped", "reason": "Changes Claude Code's own settings. The adoption lane ran it from a clean home folder on 12-10", "syntax": true },
     {
       "page": "guides/mcp-server.mdx",
-      "n": 2,
+      "n": 3,
       "first": "{",
       "mark": "skipped",
       "reason": "A settings file for an MCP client, not an API answer"

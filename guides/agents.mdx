@@ -57,3 +57,20 @@ Docs: https://docs.pincast.fm. The API reference, with every call: https://docs.
 To give your agent tools as well as rules, add the [Pincast MCP server](/guides/mcp-server).
 
 The section changes when the API does. When your agent hits a call or a field it doesn't know, the [API reference](/api-reference/introduction) has the current answer, and the [Errors](/api-reference/errors) page has every code.
+
+## Install the Pincast skill
+
+The Pincast skill carries these same rules, and your agent loads it whenever a task calls for Pincast. The `skills` command installs it for the agent you use, such as Claude Code, Codex or Cursor:
+
+```sh
+npx skills add pincastFM/skills
+```
+
+In Claude Code, the Pincast plugin installs the skill and the [MCP server](/guides/mcp-server) together:
+
+```sh
+claude plugin marketplace add pincastFM/skills
+claude plugin install pincast@pincast
+```
+
+To see the rules in working code, start from one of the [example apps](/examples).
