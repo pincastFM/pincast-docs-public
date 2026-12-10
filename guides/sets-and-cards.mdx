@@ -67,7 +67,7 @@ It answers 200 with what the call changed:
 | `meta` | Optional. A JSON object of up to 8000 characters, for anything your app wants kept on the set. |
 | `cards` | Optional. An array of up to 5,000 cards. |
 
-`meta.listed` set to `false` keeps the set off the Placecard map, the front page and card pages for people who don't hold its cards ([How the pieces fit](/concepts/how-it-fits) says when a set lists). `meta.checkout` is refused unless it's one of Pincast's own checkout paths for your app, so leave it out.
+`meta.listed` set to `false` keeps the set off the Placecard map, the front page and card pages for people who don't hold its cards ([How the pieces fit](/concepts/how-it-fits) says when a set lists). `meta.checkout` is refused unless it's one of Pincast's own checkout paths for your app, so leave it out. `meta.places` is refused too: only Pincast's own apps feed places to the map.
 
 Every call replaces the set's `name` and `meta` with what it sends. A call without `meta` leaves the set with an empty one, which also drops a `listed: false` you sent before. Send the set's full `meta` on every call.
 
@@ -255,7 +255,7 @@ The codes this call can answer with:
 | `idempotency_key_invalid` | 400 | The `Idempotency-Key` isn't 1 to 255 visible ASCII characters with no spaces. |
 | `body_not_json` | 400 | The body isn't a JSON object. |
 | `field_required` | 400 | `name` is left out or blank, a card has no `key`, `type` or `title`, or a card has `lat` without `lng` or the other way round. |
-| `field_invalid` | 400 | A field breaks its rule above: the wrong type, shape, length or range. It's also the code for `meta.checkout`, and for `cards` sent as something other than an array. |
+| `field_invalid` | 400 | A field breaks its rule above: the wrong type, shape, length or range. It's also the code for `meta.checkout` and `meta.places`, and for `cards` sent as something other than an array. |
 | `too_many_cards` | 400 | More than 5,000 cards came in one call. |
 | `duplicate_card_key` | 400 | The same key came twice in one call. `data.field` names the second card with it. |
 | `parent_not_registered` | 400 | A card's parent is neither in the call nor registered in the set. `data.field` names the first such card, and the message lists up to five of the missing keys. |

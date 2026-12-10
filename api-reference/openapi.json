@@ -108,7 +108,7 @@
             }
           },
           "400": {
-            "description": "The set id or the body breaks a rule. Messages: Invalid set id; Invalid Idempotency-Key; JSON body required; name required (120 characters at most); meta must be an object under 8000 characters; meta.checkout must be a Pincast checkout path; cards must be an array; At most 5000 cards per call; cards[i]: followed by the card's rule; Duplicate card keys in one call; Parent cards not registered: followed by up to five keys.",
+            "description": "The set id or the body breaks a rule. Messages: Invalid set id; Invalid Idempotency-Key; JSON body required; name required (120 characters at most); meta must be an object under 8000 characters; meta.checkout must be a Pincast checkout path; meta.places is for Pincast's own apps; cards must be an array; At most 5000 cards per call; cards[i]: followed by the card's rule; Duplicate card keys in one call; Parent cards not registered: followed by up to five keys.",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
           },
           "401": { "$ref": "#/components/responses/KeyMissing" },
@@ -764,7 +764,7 @@
         "additionalProperties": false,
         "properties": {
           "name": { "type": "string", "minLength": 1, "maxLength": 120, "description": "Trimmed before the check." },
-          "meta": { "type": "object", "description": "Anything about the set your app wants kept, under 8000 characters as JSON. Two keys matter to every app: listed (false keeps the set off the map, the front page and card pages for people who do not hold its cards) and checkout (refused with field_invalid unless it is one of Pincast's own checkout paths for your app; selling through Pincast's checkout comes later)." },
+          "meta": { "type": "object", "description": "Anything about the set your app wants kept, under 8000 characters as JSON. Two keys matter to every app: listed (false keeps the set off the map, the front page and card pages for people who do not hold its cards) and checkout (refused with field_invalid unless it is one of Pincast's own checkout paths for your app; selling through Pincast's checkout comes later). places is for Pincast's own apps and is refused with field_invalid from any other." },
           "cards": { "type": "array", "maxItems": 5000, "items": { "$ref": "#/components/schemas/Card" } }
         }
       },
