@@ -40,6 +40,7 @@ Docs: https://docs.pincast.fm. The API reference, with every call: https://docs.
 - A guest: `actor.id` is the app's guest token for this device, `actor.source` is `anonymous`. Never use a guest token as a person's id.
 - After a person signs in through id.pincast.fm, send their ID token to `POST /people`. Use the `person` it answers as `actor.id` with `actor.source` `logto`, and as a claim's `to`.
 - A claim's `from` is the guest token the app read on this device, never a value taken from the request. Send one claim for each set.
+- An app with its own accounts keeps them: id.pincast.fm is a step that connects Pincast. It may keep one random guest token per account of its own, stored with the account and read on its server, never the account id itself.
 - Under a test key, every person is a test person: `actor.id` starts `test_`, and `POST /people` takes `{"testPerson": "test_demo"}` in place of a token and stores nothing.
 
 ### Errors

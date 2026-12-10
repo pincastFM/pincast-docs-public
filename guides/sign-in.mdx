@@ -3,7 +3,7 @@ title: "Sign a person in"
 description: "Link a person who signs in to your app through id.pincast.fm, so your key can record their collects."
 ---
 
-People sign in to your app with their Pincast account at id.pincast.fm. Your server runs the sign-in, then sends the person's ID token to `POST /people` once per sign-in. After that, your key can record their collects and claims.
+People sign in to your app with their Pincast account at id.pincast.fm. Your server runs the sign-in, then sends the person's ID token to `POST /people` once per sign-in. After that, your key can record their collects and claims. If your app already has its own accounts, keep them and offer this as a step that connects Pincast: [If your app already has its own sign-in](/concepts/how-it-fits#if-your-app-already-has-its-own-sign-in).
 
 The code below comes from the server in [Your first signed-in collect](/guides/signed-in-collect), which has the whole file. A test key can't link a real person, so these calls take a live key.
 

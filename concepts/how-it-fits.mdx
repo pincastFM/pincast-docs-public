@@ -17,6 +17,14 @@ Pincast is what your app builds on. Today it gives you three things.
 
 Inside your app, a person's collection looks like your app. You read what they hold with `GET /sets/{set}/collects` and draw it with your own name, design and words. An app reads only its own sets, so this collection holds your app's cards and no one else's.
 
+## If your app already has its own sign-in
+
+Keep it. Pincast doesn't replace your accounts: id.pincast.fm can be a "connect Pincast" step inside your app, not its login.
+
+Until a person connects, your app records their collects as a guest. For a person signed in to your own accounts, your app may keep one guest token per account, so their cards stay together on every device they use. Make it a random token, store it with the account, and read it on your server. Never use your account id itself as the token.
+
+When they connect, they sign in through id.pincast.fm from your app. Your app sends their ID token to `POST /people`, then moves their guest cards to them with `POST /sets/{set}/claims`, one claim for each set. From then on their cards are under their Pincast account, and they show in Placecard. Another app still reads only its own sets, never yours. A person who never connects keeps their cards in your app. [Sign a person in](/guides/sign-in) has the code.
+
 ## Placecard, the collection across apps
 
 Placecard is where a person sees every card they've collected, from every Pincast card app, in one collection. Placecard has cards of its own too, made by creators, plus a map, a front page and a page for each card.
