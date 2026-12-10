@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "Pincast developers",
-  "description": "Build apps for real-world play on Pincast: card sets, collects and sign-in through the Placecard registry.",
+  "description": "Let people collect a card at each place they find: scavenger hunts, walking tours, park and mural trails, check-in stamps and badges. One Pincast account holds a person's cards across apps. Make a test app with no account: npx @pincast/cli init.",
   "colors": {
     "primary": "#1d5fa8",
     "light": "#86c6ff",

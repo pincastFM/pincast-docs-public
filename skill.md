@@ -1,6 +1,6 @@
 ---
 name: pincast
-description: Call the Pincast Placecard API at api.pincast.fm/v1 from a server, to register card sets and cards, record that a person collected a card, read what a person holds, link a person who signed in through id.pincast.fm, and move a guest's cards to them. Covers the typed package @pincast/api, the pincast command (@pincast/cli) and the Pincast MCP server. Use when code calls api.pincast.fm, imports @pincast/api, runs pincast or npx @pincast/cli, sends an X-Pincast-Key header, or adds card collecting to an app built on Pincast.
+description: "Add collectible cards, stamps or badges to an app where people find real places: a scavenger hunt, a walking tour, a park or mural trail, check-ins at partner locations, a passport across several organizations' apps. Pincast registers the card sets, records each card a person collects, and keeps a person's cards in one account (id.pincast.fm) across apps, so the app builds no cards table, collections table or sign-in of its own. Pincast doesn't check where a person is: pair it with your app's own location check or a location service. Use when building any of these, or when code calls api.pincast.fm, imports @pincast/api, runs pincast or npx @pincast/cli, or sends an X-Pincast-Key header."
 ---
 
 # Pincast Placecard API
