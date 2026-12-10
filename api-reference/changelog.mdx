@@ -3,7 +3,7 @@ title: "Changelog"
 description: "Dated changes to the API, the kit, the typed package, the command and the MCP server."
 ---
 
-Dates are Eastern time. An addition comes in a new minor version. A change that would break your code comes only with a new major, or with a new minor while a tool is at 0.x, as [Versions](/api-reference/versioning) explains. Your code should ignore fields and values it doesn't know.
+Dates are Eastern time. An addition comes in a new minor version. In the API, a change that would break your code comes only with a new major. In a tool at 0.x it comes with a new minor, and a kit minor version can change something your code reads or your table shows. That version's entry says what changed and what to do, as [Versions](/api-reference/versioning) explains. Your code should ignore fields and values it doesn't know.
 
 ## The API
 
@@ -29,6 +29,17 @@ Later that day, the address `https://api.pincast.fm/v1` and the `X-Pincast-Key` 
 ## The kit
 
 `@pincast/placecard-kit`, the card table for a Vue 3 app ([guide](/guides/card-table)). It has two lines on npm: the main line, under the `latest` tag, and the 1.6 line, under `kit-1-6`, for apps that stay on 1.6.
+
+### 1.20.0, 2026-12-10
+
+1.6.9's route work, on the main line. Each part is off until your app uses it, and a table that uses none of them renders as in 1.19.0. No face changes.
+
+- A route hand in the order your app sets: an entry takes an optional `meta`, `handReplace` and `handSetMeta` change entries, and `useTtHand` adds `reorder`, `replace` and `setMeta`.
+- A card's `area`: the table filters by it, and groups by it once your `groups` names `area`. A table that leaves `filters.facets` unset shows an Area chip when its cards carry two or more areas.
+- A filter by your cards' `flags`. With only one flag, it's a single chip that turns on and off.
+- `dealPath` in `planner` deals a walkable route from your cards.
+- `editable` on `TtPath` lets the player reorder, swap and remove stops. On a route with vias, the controls sit on the card stops. `remove` carries a card's key, or a via's index, as in 1.8.0.
+- A filter chip takes its word from `labels` under the filter's id, so `labels.kind` renames the Kind chip.
 
 ### 1.19.0, 2026-12-08
 
@@ -124,7 +135,7 @@ The walking camera in `nav`, on the 1.6 line. The main line doesn't have it yet.
 
 ### 1.6.9, 2026-12-08
 
-On the 1.6 line only: 1.19.0 doesn't have these. Each is off until your app uses it, and with none of them every table and face renders as in 1.6.8.
+On the 1.6 line first: 1.19.0 doesn't have these, and 1.20.0 brings them to the main line. Each is off until your app uses it, and with none of them every table and face renders as in 1.6.8.
 
 - A route hand in the order your app sets: an entry takes an optional `meta`, `handReplace` and `handSetMeta` change entries, and `useTtHand` adds `reorder`, `replace` and `setMeta`.
 - A card's `area`: the table can group and filter by it.
