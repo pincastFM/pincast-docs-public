@@ -110,7 +110,7 @@ npx @pincast/cli init my-app --json
 
 The answer never holds the key itself.
 
-- `env` and `keyIn` name the file that does. A script or an agent reads `PINCAST_KEY` from that file.
+- `env` and `keyIn` name the file that does. The other commands read `PINCAST_KEY` from that file themselves, so an agent can leave the key there and never see it.
 - `claimUrl` is the link that keeps the app, and `.env` keeps a copy as `PINCAST_CLAIM_URL`.
 - `firstRun` says whether Pincast confirmed the starter's set (`setConfirmed`) and its collect (`collectConfirmed`), with `why` when it didn't.
 - `next` lists only the steps left.

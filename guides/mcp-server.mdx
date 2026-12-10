@@ -62,11 +62,12 @@ The two writes go through the [typed package](/guides/typed-package), which puts
 Pincast limits test apps by the address that asks: one source can make 2 every 10 minutes. If the server made them, every agent using it would share those 2. So `start_test_app` makes no app. It hands the agent a command to run on its own machine, where the agent's own address counts:
 
 1. The agent calls `start_test_app`, with a folder name if it wants one.
-2. It runs the command the tool answers: `npx @pincast/cli init`, with the folder and the command's JSON option. The command copies the starter app into the folder, makes the test app, saves its key in the folder's `.env`, and prints [one JSON object](/guides/pincast-command#json-output). It never prints the key.
-3. It reads the key from the folder's `.env`, the line `PINCAST_KEY=pck_test-...`.
-4. It passes that key as the `key` argument of `put_set`, `record_collect`, `get_set`, `get_collects` and `get_claim_link`. When a header and an argument both carry a test key, the argument is used.
+2. It runs the command the tool answers, `npx @pincast/cli init <folder> --json`. The command copies the starter app into the folder, makes the test app, saves its key in the folder's `.env`, and prints [one JSON object](/guides/pincast-command#json-output). It never prints the key.
+3. It sends and reads data with the [`pincast` command](/guides/pincast-command) in that folder: `sets put`, `sets get`, `collect` and `collects`. The command reads the key from `.env` itself, so the key never enters the agent's conversation.
 
-The agent needs permission to run `npx` and to read `.env` in the new folder. The tool also answers a way without Node, `curl -X POST https://api.pincast.fm/v1/test-apps`, whose answer holds the key itself.
+The agent needs permission to run `npx`. A test key reaches only its own test app and test people, and this server refuses live keys.
+
+In a client without a shell, the developer runs the command and sets the key once as the `X-Pincast-Key` header in the client's settings for this server. The agent then uses `put_set`, `record_collect`, `get_set`, `get_collects` and `get_claim_link`. Each of them also takes the key as its `key` argument, which puts the key in the conversation; when a header and an argument both carry a test key, the argument is used. The tool also answers a way without Node, `curl -X POST https://api.pincast.fm/v1/test-apps`, whose answer holds the key itself.
 
 The claim link is printed once, as `claimUrl`, and saved in `.env` as `PINCAST_CLAIM_URL`. Pincast keeps only a hash of its code, so `get_claim_link` can't fetch the link again. It says where the link went and what claiming does. A test app ends after 7 days unless someone claims it: [Test and live](/concepts/test-and-live) has the rest.
 
