@@ -178,6 +178,8 @@ The same key with a different body is refused with 422 `idempotency_key_reused`.
 
 A 429 or 503 that sends `Retry-After` is waited out and sent again with the same `Idempotency-Key`. That covers `rate_limited`, your key's calls a minute, and `quota_exceeded`, your app's calls a UTC day. The client waits up to `maxRetryWait` seconds at a time and goes again up to `retries` times. A longer wait, or an answer with no `Retry-After`, raises the error at once, so your code decides when to send it.
 
+In a route that a person's request is waiting on, a minute's wait is too long. Pass `retries: 0`, or a `maxRetryWait` of a few seconds, and answer the person from the error.
+
 ## Test people
 
 A test key writes only for test people, whose ids start `test_`. They need no sign-in. Four helpers make and check them:

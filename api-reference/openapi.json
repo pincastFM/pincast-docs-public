@@ -843,7 +843,7 @@
             ]
           },
           "actor": { "$ref": "#/components/schemas/Actor" },
-          "at": { "$ref": "#/components/schemas/Time", "description": "When it was collected, on your app's clock. Not more than five minutes ahead of Placecard's clock, and not before 2015. Leave it out for now." },
+          "at": { "$ref": "#/components/schemas/Time", "description": "When it was collected, on your app's clock. Not more than five minutes ahead of Placecard's clock, and not before 2015. Send it with every collect: a collect sent again with the same at changes nothing. Without it, Placecard uses its own clock, so each resend counts as another collect." },
           "lat": { "type": "number", "minimum": -90, "maximum": 90, "description": "Where it was collected. Sent with lng." },
           "lng": { "type": "number", "minimum": -180, "maximum": 180, "description": "Sent with lat." },
           "accuracy": { "type": "number", "minimum": 0, "description": "How sure the place is, in metres." }
