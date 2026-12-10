@@ -30,6 +30,14 @@ Later that day, the address `https://api.pincast.fm/v1` and the `X-Pincast-Key` 
 
 `@pincast/placecard-kit`, the card table for a Vue 3 app ([guide](/guides/card-table)). It has two lines on npm: the main line, under the `latest` tag, and the 1.6 line, under `kit-1-6`, for apps that stay on 1.6.
 
+### 1.22.0, 2026-12-10
+
+A walk given as a gift: the new `gift` subpath, `@pincast/placecard-kit/gift`, the same for every app. Nothing changes until your app calls it. No face, markup or record changes.
+
+- `giftFields(input, options?)` cleans and checks a gift's From, To, contact and note fields. It returns the clean values, the contact as `email` or `phone`, and errors by field as codes (`required`, `too_long`, `not_contact`) for your app to say in its own words. Run it on the page and again on your server.
+- `smsHref` and `mailHref` build the text message and email links that send the gift. `GIFT_LIMITS` holds the lengths: 80 for a name, 255 for a contact, 600 for a note.
+- The contract now warns about slots and Vue's production build. Keep a slot's `v-for` or `v-if` out of static wrappers, or move the slot's insides into their own component. The development build hides the bug, so check such a slot on a preview build.
+
 ### 1.21.0, 2026-12-10
 
 1.6.10's walking camera in `nav`, on the main line. No face, markup or record changes.
