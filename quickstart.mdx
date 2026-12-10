@@ -127,6 +127,8 @@ Claiming accepts the [Pincast developer terms](https://pincast.fm/developers/ter
 
 A claim link works once, and it ends when its test app does. One account holds up to 10 apps.
 
+The claimed app is named **Test app**. To give it your app's own name, tap **Edit** on its **Overview** tab. Do it before you go live, because your live app starts with the same name.
+
 ## 5. Manage your test keys
 
 Open your app's **Keys** tab. Under **Test keys** is the key the command made, named by its last four characters. Pincast stores only a hash of a key, so your `.env` holds the one whole copy.
@@ -146,15 +148,18 @@ npm run dev
 
 ## 6. Go live
 
-A live app is a second app with its own id and its own key. Your test app, test key and test data stay as they are, and nothing copies across.
+A live app is a second app with its own id and its own key. Your test app, test key and test data stay as they are. The live app starts with your test app's name and home address, and no data copies across.
+
+Before you start, put your privacy page up on your own site. The form asks for its address, and the review reads it.
 
 On your app's **Go live** tab:
 
 1. Enter a **Live id**: 1 to 32 lowercase letters, digits and hyphens, starting and ending with a letter or digit. It becomes part of your live key and can't change. It can't start with `test-`, and a few ids are reserved.
 2. Enter a **Contact email**, where Pincast writes about your review.
-3. Open the **Pincast developer terms**, read them, and tick the box to accept them. Pincast records who accepted, for which app, which version and when. If you're building for a company, you accept for it too.
-4. Tap **Go live and ask for review**.
-5. Your live key appears once. Tap **Copy key**, store it, then tap **I saved this key**.
+3. Enter your **Privacy page**: the https address of the page that says what your app does with people's data. Use your own domain name, because the form refuses localhost and IP addresses. [Appear in the directory and in Placecard](/guides/directory-and-placecard) lists what the page should say.
+4. Open the **Pincast developer terms**, read them, and tick the box to accept them. Pincast records who accepted, for which app, which version and when. If you're building for a company, you accept for it too.
+5. Tap **Go live and ask for review**.
+6. Your live key appears once. Tap **Copy key**, store it, then tap **I saved this key**.
 
 The tab now reads **Waiting for review**.
 

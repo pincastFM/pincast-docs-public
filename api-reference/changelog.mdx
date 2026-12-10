@@ -7,7 +7,13 @@ Dates are Eastern time. An addition comes in a new minor version. In the API, a 
 
 ## The API
 
-The calls at `https://api.pincast.fm/v1`, version 1.0.0. Before the version rule, every change below came inside 1.0.0. From the next release on, each one raises the number.
+The calls at `https://api.pincast.fm/v1`, version 1.1.0. Before the version rule, the changes from 2026-11-17 to 2026-11-22 all came inside 1.0.0. Each release since then raises the number.
+
+### 1.1.0, 2026-12-10
+
+- `POST /test-apps` answers with `terms`, the address of the developer terms the test app runs under from its first call.
+- `meta.places` on a set is for Pincast's own apps. From any other app, `PUT /sets/{set}` refuses it with `field_invalid`.
+- The reference now says to send `at` with every collect. A collect sent again with the same `at` changes nothing. Without `at`, the registry uses its own clock, so each resend counts as another collect.
 
 ### 2026-11-22
 
@@ -199,6 +205,14 @@ The first version on npm.
 
 `@pincast/api`, a JavaScript client for the API with TypeScript types ([guide](/guides/typed-package)).
 
+### 0.2.0, 2026-12-10
+
+Built from version 1.1.0 of the API file.
+
+- `postTestApp` returns `terms`, the address of the developer terms the test app runs under.
+- `@pincast/api/resend-queue` gives a collect it kept without `at` the time it was kept, so a collect sent again later still counts once, at the time it happened.
+- `@pincast/api/mock` answers `putSet`, `getSet`, `getCollects` and `postClaim` with the set the call named. It used to answer with the example set's name.
+
 ### 0.1.0, 2026-11-24
 
 The first version on npm.
@@ -206,6 +220,14 @@ The first version on npm.
 ## The command
 
 `@pincast/cli`, the `pincast` command ([guide](/guides/pincast-command)).
+
+### 0.3.0, 2026-12-10
+
+- `pincast init` puts two more files in every new app. `AGENTS.md` holds the section from [Brief your coding agent](/guides/agents), so a coding agent knows how the API works and what to send. `CLAUDE.md` has one line, which has Claude Code read `AGENTS.md`.
+- The starter's test mock answers each refused call with the code, field and fix the [error reference](/api-reference/errors) gives for it.
+- `pincast --help` no longer lists `webhooks sign`, because Pincast doesn't send webhooks yet. The command still works.
+
+It installs `@pincast/api` 0.2.0. create-pincast 0.3.0 came out the same day and installs this version, so `npm create pincast` makes the two new files too.
 
 ### 0.2.0, 2026-12-10
 
@@ -218,6 +240,10 @@ The first version on npm. create-pincast 0.2.0 came out the same day and install
 ## The MCP server
 
 The Pincast MCP server at `https://mcp.pincast.fm/mcp`, with tools for a coding agent ([guide](/guides/mcp-server)).
+
+### 0.2.2, 2026-12-10
+
+The server's listing in the MCP Registry links its source code, [pincastFM/pincast-mcp](https://github.com/pincastFM/pincast-mcp) on GitHub. The tools work as in 0.2.1.
 
 ### 0.2.1, 2026-12-10
 
