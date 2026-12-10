@@ -135,10 +135,11 @@
     { "page": "guides/pincast-command.mdx", "n": 4, "first": "pincast sets get old-town-lanterns", "mark": "runs" },
     { "page": "guides/pincast-command.mdx", "n": 5, "first": "pincast collect old-town-lanterns lantern:ferry-steps", "mark": "runs" },
     { "page": "guides/pincast-command.mdx", "n": 6, "first": "pincast collects old-town-lanterns", "mark": "runs" },
-    { "page": "guides/pincast-command.mdx", "n": 7, "first": "npx @pincast/cli init my-app --json", "mark": "skipped", "reason": "Makes a test app through the no-account route, which the samples never call. create-pincast's and pincast-cli's own tests cover it", "syntax": true },
+    { "page": "guides/pincast-command.mdx", "n": 7, "first": "pincast login", "mark": "skipped", "reason": "Needs a person to sign in at id.pincast.fm in a browser, a sign-in client the runner doesn't have. pincast-cli's own tests cover login, apps and logout", "syntax": true },
+    { "page": "guides/pincast-command.mdx", "n": 8, "first": "npx @pincast/cli init my-app --json", "mark": "skipped", "reason": "Makes a test app through the no-account route, which the samples never call. create-pincast's and pincast-cli's own tests cover it", "syntax": true },
     {
       "page": "guides/pincast-command.mdx",
-      "n": 8,
+      "n": 9,
       "first": "{",
       "mark": "skipped",
       "reason": "The command's own answer, not an API answer. pincast-cli's init test checks every field"

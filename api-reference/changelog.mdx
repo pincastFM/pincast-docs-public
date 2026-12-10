@@ -207,6 +207,10 @@ The first version on npm.
 
 `@pincast/cli`, the `pincast` command ([guide](/guides/pincast-command)).
 
+### 0.2.0, 2026-12-10
+
+`pincast login`, `pincast apps` and `pincast logout`: sign in with your Pincast account and list the apps you own ([guide](/guides/pincast-command#your-own-apps)). A new exit code, 12 (`signin`), means you aren't signed in or the sign-in ended. Everything else works as in 0.1.0.
+
 ### 0.1.0, 2026-11-25
 
 The first version on npm. create-pincast 0.2.0 came out the same day and installs `@pincast/cli` 0.1.0, so `npm create pincast` makes the starter app with the command's `init` code.
@@ -214,6 +218,11 @@ The first version on npm. create-pincast 0.2.0 came out the same day and install
 ## The MCP server
 
 The Pincast MCP server at `https://mcp.pincast.fm/mcp`, with tools for a coding agent ([guide](/guides/mcp-server)).
+
+### 0.2.1, 2026-12-10
+
+- Sign-in with your Pincast account, and a tool for it, `list_my_apps`, which lists the apps you own ([guide](/guides/mcp-server#your-own-apps-once-you-sign-in)). The sign-in asks for offline access too, so your client gets a refresh token. The other tools still need no sign-in.
+- `start_test_app` answers the `pincast` commands that send and read data in the new folder. They read the key from `.env`, so the key stays out of the conversation.
 
 ### 0.2.0, 2026-12-08
 

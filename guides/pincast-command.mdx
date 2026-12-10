@@ -3,7 +3,7 @@ title: "The pincast command"
 description: "Make a test app and send sets and collects from your terminal."
 ---
 
-`pincast` is a command for your terminal, and it runs on Node 20.12 or later. It makes a test app with no account, and it sends and reads sets and collects with your key.
+`pincast` is a command for your terminal, and it runs on Node 20.12 or later. It makes a test app with no account, and it sends and reads sets and collects with your key. Signed in with your Pincast account, it also lists the apps you own.
 
 Its `sets`, `collect` and `collects` commands call the API through the [typed package](/guides/typed-package), the same client your server's code can use. The [Pincast MCP server](/guides/mcp-server) gives a coding agent the `init` command, so the agent makes its own test app.
 
@@ -80,9 +80,22 @@ Both use a test person unless you name one with `--person`. That's `PINCAST_ACTO
 
 A live key writes real data, so `collect` refuses one unless you add `--live`. With a live key, name the person with `--person`.
 
+## Your own apps
+
+```sh
+pincast login
+pincast apps
+```
+
+`pincast login` prints an address and a code. Open the address in any browser, sign in to your Pincast account and confirm the code. The command waits until you do, then keeps the sign-in in `~/.config/pincast/session.json`, a file only your account can read. `PINCAST_SESSION_FILE` names another file.
+
+`pincast apps` lists the apps you own, test and live, and nobody else's: each app's id, its name, its state and, once it's live, its live app's id. `pincast logout` ends the sign-in at id.pincast.fm and removes the file.
+
+The command never prints a token. The sign-in asks only to see the apps you own, and the command renews it on its own. When it ends, `pincast apps` exits with 12 and you run `pincast login` again. Sets and collects still use the key in `PINCAST_KEY`.
+
 ## JSON output
 
-Add `--json` to any command and it prints one JSON object on stdout, with nothing on stderr. It never prompts and never reads standard input, so it runs the same in a script, in CI or for a coding agent.
+Add `--json` to any command and it prints one JSON object on stdout, with nothing on stderr. The one exception is `pincast login --json`, which writes the address and code to stderr, because you need them before it can answer. The command never prompts and never reads standard input, so it runs the same in a script, in CI or for a coding agent.
 
 A success reads `{ "ok": true, "command": ..., ... }`. A failure reads `{ "ok": false, "command": ..., "error": { "code", "kind", "exitCode", "message", ... } }`. When Pincast refused the call, `code` is the API's own [error code](/api-reference/errors), and `status`, `field`, `fix` and `retryAfter` come with it.
 
@@ -130,4 +143,5 @@ The answer never holds the key itself.
 | 8 | `local` | A file or folder on your machine, such as a folder that isn't empty |
 | 9 | `live` | A live key without `--live` |
 | 11 | `waiting` | The person isn't signed in yet. Send their sign-in token, then run the command again |
+| 12 | `signin` | You aren't signed in, or the sign-in ended or lacks a permission. Run `pincast login` |
 | 130 | `stopped` | Stopped with Ctrl-C. If that comes during `init`'s set and collect, the app is kept |

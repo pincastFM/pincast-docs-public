@@ -3,7 +3,7 @@ title: "The Pincast MCP server"
 description: "Tools for your coding agent: search these docs, explain an error code, and write and read a test app's sets and collects."
 ---
 
-The Pincast MCP server gives a coding agent tools for building on Pincast. It searches these docs, explains an error code, lists the apps on Pincast, and registers and reads a test app's sets and collects. It takes test keys only, so nothing an agent writes through it is live data.
+The Pincast MCP server gives a coding agent tools for building on Pincast. It searches these docs, explains an error code, lists the apps on Pincast, and registers and reads a test app's sets and collects. It takes test keys only, so nothing an agent writes through it is live data. Once you sign in with your Pincast account, it also lists the apps you own.
 
 The server runs at `https://mcp.pincast.fm/mcp`, over MCP's Streamable HTTP transport, and the official MCP Registry lists it as `fm.pincast/mcp`. It holds no key of its own and keeps no sessions. Glama's directory lists it too: [Pincast on Glama](https://glama.ai/mcp/connectors/fm.pincast/mcp).
 
@@ -61,8 +61,19 @@ Leave `headers` out to have the agent pass the key with each call. Another clien
 | `get_set` | Test | Reads a set back: its name and meta, its active cards by type, its collects and players, and whether it lists |
 | `get_collects` | Test | Reads the cards one test person holds in a set |
 | `get_claim_link` | Test | Says where the test app's claim link was printed and what claiming does. It calls nothing |
+| `list_my_apps` | Sign-in | Lists the apps you own, test and live, newest first. It shows nobody else's apps |
 
 The two writes go through the [typed package](/guides/typed-package), which puts an `Idempotency-Key` on each call, so a retry it makes on its own can't count twice. A `record_collect` call without `at` counts one more collect each time, so an agent that sends one again should send `at`.
+
+## Your own apps, once you sign in
+
+`list_my_apps` needs you signed in with your Pincast account. The other tools work without it.
+
+In Claude Code, run `/mcp`, pick `pincast` and sign in. Your browser opens id.pincast.fm, where you sign in and allow "See the apps you own" (`apps:read`). In another client, use its own way of signing in to an MCP server, with the same address.
+
+Each sign-in token lasts an hour. The sign-in also asks for offline access, which gives your client a refresh token, so it can get a new token without sending you back to the browser. If a call says you need to sign in, run `/mcp` again.
+
+Your token stays with this server. It never sends the token on, and to read your apps it asks id.pincast.fm for a token of its own. `list_my_apps` only reads.
 
 ## How an agent gets a test key
 
@@ -109,4 +120,4 @@ Those stay with you: on the [dashboard](https://pincast.fm/developers/dashboard)
 
 ## What it logs
 
-One line for each request: the method, the path without its query string, the status and the time taken. Never a header, a body, a tool's arguments, a key or an error's text.
+One line for each request: the method, the path without its query string, the status and the time taken. Never a header, a body, a tool's arguments, a key, a sign-in token or an error's text.
