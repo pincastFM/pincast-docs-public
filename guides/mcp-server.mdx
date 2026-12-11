@@ -30,6 +30,8 @@ claude plugin marketplace add pincastFM/skills
 claude plugin install pincast@pincast
 ```
 
+The plugin can send your test app's key in the same header. To set it, run `/plugin configure pincast@pincast` in Claude Code. Leave it empty and the agent uses the `pincast` command, which reads the key from `.env`.
+
 ## Other clients
 
 A client that speaks MCP's Streamable HTTP transport uses the same address. In a project's `.mcp.json`, which Claude Code also reads, the entry looks like this:
