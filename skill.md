@@ -12,7 +12,7 @@ Placecard is Pincast's card registry. An app registers its card sets and cards, 
 1. Call `https://api.pincast.fm/v1` from the server only. Send the app key in the `X-Pincast-Key` header.
 2. Read the key from the environment (`PINCAST_KEY`). It reads `pck_`, the app id, `_`, then a secret. Never put it in browser code, an app bundle, a query string, a log or the repository.
 3. A key is a test key or a live key. A test key reaches only its own test app and writes only for test people, whose ids start `test_`, such as `test_demo`. A live key writes real data. There are no webhooks. The card table is a public npm package, `@pincast/placecard-kit`, and it draws what your server fetched: https://docs.pincast.fm/guides/card-table.
-4. To get a test key, run `npx @pincast/cli init my-app` or `npm create pincast`, call `POST /test-apps`, or make one on the dashboard at https://pincast.fm/developers/dashboard. Both commands save the key in `.env` as `PINCAST_KEY` and never print it. A live key comes from taking the app live on the dashboard. Steps: https://docs.pincast.fm/quickstart. Building on Pincast is free: keys, the card kit, sign-in, test apps and a listing cost nothing. A test app made with no account takes made-up people only and ends after 7 days unless someone claims it. Claiming it accepts the Pincast developer terms (https://pincast.fm/developers/terms).
+4. To get a test key, run `npx @pincast/cli init my-app` or `npm create pincast`, or make one on the dashboard at https://pincast.fm/developers/dashboard. Both commands save the key in `.env` as `PINCAST_KEY` and never print it. A live key comes from taking the app live on the dashboard. Steps: https://docs.pincast.fm/quickstart. Building on Pincast is free: keys, the card kit, sign-in, test apps and a listing cost nothing. A test app made with no account takes made-up people only and ends after 7 days unless someone claims it. Claiming it accepts the Pincast developer terms (https://pincast.fm/developers/terms).
 5. The API has eight calls: six take the app key, the list of apps is public, and `POST /test-apps` needs no key or account. Check the reference before calling any other path: https://docs.pincast.fm/api-reference/introduction.
 6. No API call deletes anything. Retire a card by sending it with `"status": "retired"`; the people who hold it keep it.
 
@@ -35,7 +35,7 @@ A live key goes only in the command or the package, on a machine you control. Ne
 | `POST /sets/{set}/claims` | Move a guest's cards to the person who just signed in. |
 | `POST /people` | Link a person who signed in, by their id.pincast.fm ID token. |
 | `GET /apps` | The apps listed on Pincast. Public: no key, and a key sent is ignored. |
-| `POST /test-apps` | Make a test app and its key. No key or account. Each call makes a new app, so never send it again after a success. |
+| `POST /test-apps` | Make a test app and its key. No key or account. Its answer holds the key, so an agent makes test apps with `npx @pincast/cli init` instead, which saves the key without printing it. Each call makes a new app, so never send it again after a success. |
 
 A set id is up to 64 characters, each a lowercase letter, a digit, `_` or `-`, starting with a letter or digit. A card needs `key`, `type` and `title`; its `parent` (a tree card's species card) must be in the same call or already registered.
 
