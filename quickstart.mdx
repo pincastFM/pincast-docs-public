@@ -193,9 +193,13 @@ A live key writes real data, and no API call deletes it. Your test set doesn't c
 
 5. Restart `npm run dev`. The page shows that guest's card, read through your live key.
 
+### Make the set your own
+
+The review reads the sets your live key has sent, and the starter's set can't pass as it ships: Lantern Walk is made up, its cards link to example.org, and no card has a place. Change `data/set.json` to your own walk, with your own text, links that go where each card says, and a `lat` and `lng` on every card. Then send it with your live key, as in step 4. [Write a set and its cards](/guides/sets-and-cards) has every field.
+
 ## Where your app stands
 
-Your app is in Pincast's review queue. Its live key works now, and its sets stay off the directory and Placecard until the review passes.
+Your app is in Pincast's review queue. Its live key works now, and its sets stay off the directory and Placecard until the review passes. If the review finds only the starter's set, it's declined with a note that asks for a set of your own.
 
 The result shows on the app's **Overview** tab:
 
