@@ -167,7 +167,9 @@ If the tab says **Go live isn't open yet**, the terms aren't ready and no app ca
 
 ### Move the starter to your live key
 
-A live key writes real data, and no API call deletes it. Your test set doesn't carry over, so send the set again:
+A live key writes real data, and no API call deletes it. Your test set doesn't carry over, so send the set again.
+
+If a coding agent works in this folder, put the live key in `.env` yourself and tell the agent not to open that file. An agent that reads `.env` copies the key into its transcript. That's why the [MCP server](/guides/mcp-server#test-keys-only) takes test keys only.
 
 1. In `shared/app.js`, change `APP.id` to your live id.
 2. In `.env`, set `PINCAST_KEY` to your live key and `PINCAST_ACTOR` to `guest-lantern-1`, a guest id.

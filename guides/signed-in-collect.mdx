@@ -48,6 +48,8 @@ PINCAST_API=https://api.pincast.fm/v1
 
 `PINCAST_API` is the address your server and the `curl` command call. The key and the client secret stay on your server. Keep `.env` out of git.
 
+If a coding agent works in this folder, tell it not to open `.env`. An agent that reads `.env` copies your live key and client secret into its transcript, which is why the [MCP server](/guides/mcp-server#test-keys-only) takes test keys only.
+
 Save the set as `data/set.json`:
 
 ```json data/set.json
