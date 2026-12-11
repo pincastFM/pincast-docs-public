@@ -60,6 +60,8 @@ curl -X POST https://api.pincast.fm/v1/sets/central-park-trees/collects \
   -d '{"card":"species:ginkgo","actor":{"id":"test_demo","source":"anonymous"},"at":"2026-11-14T15:04:05Z"}'
 ```
 
+Three example apps show these rules in working code: a park trail that checks the phone is at the stop (https://github.com/pincastFM/pincast-park-trail-example), a mural walk that checks the code on the plaque (https://github.com/pincastFM/pincast-mural-walk-example) and tour stamps a guide shows as a QR code (https://github.com/pincastFM/pincast-tour-stamps-example). All three: https://docs.pincast.fm/examples.
+
 ## People
 
 - A guest: `actor.id` is the app's guest token for this device, and `actor.source` is `anonymous`. A guest token is never a person's id.
