@@ -235,7 +235,7 @@ The whole call is one transaction. A call that fails writes nothing and keeps no
 
 ## When the call is refused
 
-Placecard checks the call in order: the key, your key's limit, your app's daily quota, whether this key may make this call (`sets:write`), the set id, the `Idempotency-Key`, then the body. In the body it checks `name`, then `meta`, then `cards`, then each card in turn, then duplicate keys and parents, and answers with the first fault. One bad card fails the whole call.
+Placecard checks the call in order: the key, your key's limit, whether this key may make this call (`sets:write`), your app's daily quota, the set id, the `Idempotency-Key`, then the body. In the body it checks `name`, then `meta`, then `cards`, then each card in turn, then duplicate keys and parents, and answers with the first fault. One bad card fails the whole call.
 
 For a card, the message starts with the card's place in the array, and `data.field` gives the path. A second card sent without a title answers 400 with the message `cards[1]: title required` and this `data`:
 

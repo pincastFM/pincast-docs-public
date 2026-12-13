@@ -46,7 +46,7 @@ Docs: https://docs.pincast.fm. The API reference, with every call: https://docs.
 - Under a test key, every person is a test person: `actor.id` starts `test_`, and `POST /people` takes `{"testPerson": "test_demo"}` in place of a token and stores nothing.
 
 ### Errors
-- Checks run in this order, and the first to fail answers: the key (401, 403, or 400 for two different keys), the key's limit (429), the app's daily quota (429), whether this key may make this call (403), the set id (400), the `Idempotency-Key` (400), the body (400), `sets:write` for a collect that sends a whole card (403), under a test key that each person named is a test person (403), a signed-in person's link (403).
+- Checks run in this order, and the first to fail answers: the key (401, 403, or 400 for two different keys), the key's limit (429), whether this key may make this call (403), the app's daily quota (429), the set id (400), the `Idempotency-Key` (400), the body (400), `sets:write` for a collect that sends a whole card (403), under a test key on writes that name a person, that each person named is a test person (403), a signed-in person's link (403).
 - Every error has the same body. Branch on `data.code`, never on `message`. `data.field` names the field at fault, and `data.fix` says what to send instead.
 - Don't resend a 4xx unchanged: fix what `data.field` names first. A 403 `person_not_signed_in` means: send `POST /people`, then send the call again. A 403 `test_person_required` means: use an id that starts `test_`. A 409 `test_limit_reached` means the test app is full: claim it or take it live.
 

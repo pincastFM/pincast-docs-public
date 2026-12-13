@@ -89,7 +89,7 @@ function startSignIn(req, res) {
 }
 ```
 
-Ask for those three scopes and no others: id.pincast.fm refuses a scope your app wasn't given, with `invalid_scope`.
+With only the default permission ticked, ask for those three scopes and no others: id.pincast.fm refuses a scope your app wasn't given, with `invalid_scope`.
 
 After signing in, the person sees a consent screen with:
 
@@ -192,7 +192,7 @@ The ID token is a JWT signed with ES384, and it lasts one hour. It holds:
 | `aud` | Your client id. |
 | `iat`, `exp` | When the token was issued and when it expires. |
 
-**Your app doesn't receive the person's email address.** The token has no `email` claim. If your app needs an address, ask the person for it in your app.
+With the default `openid offline_access profile` scopes above, the token has no `email` claim. If your app needs a person's email address, phone number or mailing address, tick **Email address**, **Phone number** or **Mailing address** on your app's **Sign-in** tab at pincast.fm/developers and add `email`, `phone` or `address` to `scope`. Only ask for what your app uses.
 
 The token answer also carries a refresh token, because the scopes include `offline_access`. Recording collects doesn't need it. If you keep one, keep it on your server, like your secret.
 

@@ -71,7 +71,7 @@ Three example apps show these rules in working code: a park trail that checks th
 
 ## Errors
 
-Checks run in this order, and the first to fail answers: the key (401, 403, or 400 when `X-Pincast-Key` and `X-Placecard-Key` differ), the key's limit (429), the app's daily quota (429), whether this key may make this call (403), the set id (400), the `Idempotency-Key` (400), the body (400), `sets:write` for a collect that sends a whole card (403), under a test key that each person named is a test person (403), and for a signed-in person's collect or a claim, their sign-in link (403).
+Checks run in this order, and the first to fail answers: the key (401, 403, or 400 when `X-Pincast-Key` and `X-Placecard-Key` differ), the key's limit (429), whether this key may make this call (403), the app's daily quota (429), the set id (400), the `Idempotency-Key` (400), the body (400), `sets:write` for a collect that sends a whole card (403), under a test key on writes that name a person, that each person named is a test person (403), and for a signed-in person's collect or a claim, their sign-in link (403).
 
 Every error has one body. Branch on `data.code`, never on `message`. `data.field` names the field at fault, and `data.fix` says what to send instead. Every code: https://docs.pincast.fm/api-reference/errors.
 

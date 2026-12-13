@@ -74,13 +74,13 @@ Every call that takes a key runs its checks in this order and answers with the f
 
 1. The key: 400 when `X-Pincast-Key` and `X-Placecard-Key` both come and differ, 401 without one, 403 for a wrong, revoked, expired or disabled one.
 2. Your key's limit: 429.
-3. Your app's daily quota: 429.
-4. Whether this key may make this call: 403.
+3. Whether this key may make this call: 403.
+4. Your app's daily quota: 429.
 5. The set id: 400.
 6. The `Idempotency-Key`, when one is sent: 400.
 7. The body: 400.
 8. For a collect that sends a whole card, `sets:write`: 403.
-9. Under a test key, that each person named is a test person: 403.
+9. Under a test key, on writes that name a person (collect, claim, or link), that each person named is a test person: 403.
 10. For a collect for a signed in person, and for a claim, that person's sign-in link: 403.
 
 Every error answers with the same JSON body: see [Errors](/api-reference/errors).
@@ -103,7 +103,7 @@ Each app also has a quota of calls for the UTC day, counted across its keys:
 | Live app, not listed | 50,000 |
 | Listed app | 200,000 |
 
-Pincast can set a different quota for one app. An app Pincast set up by hand, with no owner on the dashboard, has none. Past its quota, a call answers 429 `quota_exceeded` with a `Retry-After` header, the seconds to the next UTC midnight. That refused call adds nothing to the day, and it still takes a place in the key's minute. Any other call that gets past the key check counts toward both, whatever it answers.
+Pincast can set a different quota for one app. An app Pincast set up by hand, with no owner on the dashboard, has none. Past its quota, a call answers 429 `quota_exceeded` with a `Retry-After` header, the seconds to the next UTC midnight. That refused call adds nothing to the day, and neither does a call refused before the quota check because the key may not make it. Both still take a place in the key's minute. Any call that gets past the quota check counts toward both, whatever it answers.
 
 `POST /test-apps` has two limits of its own: 2 test apps every 10 minutes from one source, and 200 unclaimed test apps a day across everyone, counted over the last 24 hours. Past the 200, the call answers 429 `test_apps_limit` with a `Retry-After` header, the seconds to wait. Past the 2, Pincast's edge answers 429 with a body of its own and no `Retry-After` header. Try again in 10 minutes.
 
