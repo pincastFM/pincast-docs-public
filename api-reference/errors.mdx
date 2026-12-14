@@ -38,7 +38,7 @@ curl https://api.pincast.fm/v1/sets/central-park-trees
 `data` has three fields:
 
 - `code` is what your app branches on. It stays the same from release to release, while `message` and `fix` are for people and may be worded better later.
-- `field` says where the fault is: a body field's path (`name`, `meta.checkout`, `cards[3].key`, `card.title`, `actor.id`, `to`, `token`), the `set` path parameter, the `actor` query parameter, or a header (`X-Pincast-Key`, `X-Placecard-Key` at the older address, `Idempotency-Key`). It's left out when no one field is at fault.
+- `field` says where the fault is: a body field's path (`name`, `meta.checkout`, `cards[3].key`, `card.title`, `actor.id`, `to`, `token`), the `set` path parameter, the `actor` query parameter, or a header (`X-Pincast-Key`, `X-Placecard-Key` at the older address, `Origin`, `Idempotency-Key`). It's left out when no one field is at fault.
 - `fix` says what to send instead, in one sentence.
 
 A 500 means something failed on Placecard's side. Its message is `internal server error`, and the same call is safe to send again later.
@@ -51,8 +51,9 @@ A 500 means something failed on Placecard's side. Its message is `internal serve
 | `key_invalid` | 403 | The key has the wrong shape, is unknown, was revoked, or belongs to a disabled app. |
 | `key_expired` | 403 | The key is past its expiry. Send your app's newer key. |
 | `key_conflict` | 400 | `X-Pincast-Key` and `X-Placecard-Key` both came, with different keys. |
-| `key_ability_missing` | 403 | A restricted key doesn't name the ability this call needs. Send a key that does. |
+| `key_ability_missing` | 403 | A restricted or browser key doesn't name the ability this call needs. Send a key that does. |
 | `key_kind_refused` | 403 | This kind of key can't make this call. Send your secret or restricted key, from your server. |
+| `origin_refused` | 403 | A browser key was called without an `Origin` header or from a web address not listed on the key. |
 | `rate_limited` | 429 | Your key made as many calls in the last 60 seconds as its limit allows. Wait the seconds in `Retry-After`. |
 | `quota_exceeded` | 429 | Your app made all the calls its quota allows for the UTC day. Wait the seconds in `Retry-After`. |
 | `test_person_required` | 403 | A test key's call names a person whose id doesn't start `test_`, or sends a sign-in token. |

@@ -11,6 +11,7 @@ The calls at `https://api.pincast.fm/v1`, version 1.1.0. Before the version rule
 
 ### 1.1.0, 2026-12-10
 
+- 2026-12-13: browser-safe keys (`bk_`), read-only keys bound to 1 to 10 exact listed web origins for calling `GET /sets/{set}` on public sets from a web page, with per-origin CORS headers (`Vary: Origin` and `Access-Control-Allow-Origin`) and a new 403 `origin_refused` error when `Origin` is missing or not listed. Browser keys take 120 calls a minute in live mode and 60 in test mode, and are never allowed on writes or `GET /sets/{set}/collects`.
 - `POST /test-apps` answers with `terms`, the address of the developer terms the test app runs under from its first call.
 - `meta.places` on a set is for Pincast's own apps. From any other app, `PUT /sets/{set}` refuses it with `field_invalid`.
 - The reference now says to send `at` with every collect. A collect sent again with the same `at` changes nothing. Without `at`, the registry uses its own clock, so each resend counts as another collect.

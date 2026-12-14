@@ -15,9 +15,9 @@ An app made with `npm create pincast` already has this section in its AGENTS.md,
 Docs: https://docs.pincast.fm. The API reference, with every call: https://docs.pincast.fm/api-reference/introduction. Error codes: https://docs.pincast.fm/api-reference/errors. Every docs page also comes as Markdown: add `.md` to its address.
 
 ### Key and address
-- Call https://api.pincast.fm/v1 from the server only, with the app key in the `X-Pincast-Key` header.
+- Call https://api.pincast.fm/v1 from the server, with your secret or restricted key in the `X-Pincast-Key` header.
 - Read the key from the environment (`PINCAST_KEY`). It reads `pck_`, the app id, `_`, then the secret.
-- Never put the key in browser code, an app bundle, a query string, a log or the repository.
+- Never put a secret or restricted key in browser code, an app bundle, a query string, a log or the repository. Browser keys (`bk_`) exist only for reading public sets (`GET /sets/{set}`) from listed web origins (in `X-Pincast-Key`, never a query string).
 - A key is a test key or a live key. A test key reaches only its own test app and writes only for test people, whose ids start `test_`, such as `test_demo`. A live key writes real data.
 - To get a test key, run `npx @pincast/cli init my-app` or `npm create pincast`, call `POST /test-apps`, or make one on the dashboard at https://pincast.fm/developers/dashboard. Both commands save the key in `.env` as `PINCAST_KEY` and never print it. A live key comes from taking the app live on the dashboard. Steps: https://docs.pincast.fm/quickstart.
 - There are no webhooks. The card table is a public npm package, `@pincast/placecard-kit`, and it draws what your server fetched: https://docs.pincast.fm/guides/card-table. The API has eight calls: six take the app key, `GET /apps` is public, and `POST /test-apps` needs no key or account. Check the reference before calling any other path.
