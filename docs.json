@@ -64,6 +64,7 @@
           "guides/sets-and-cards",
           "guides/card-table",
           "guides/directory-and-placecard",
+          "guides/webhooks",
           "guides/typed-package",
           "guides/pincast-command",
           "guides/mcp-server",

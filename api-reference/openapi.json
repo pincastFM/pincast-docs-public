@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Placecard registry",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "summary": "Register your app's cards with Placecard and record what people collect.",
     "description": "Eight calls. Six take your app key: register a card set and its cards, record a collect, read what one person holds, link a person when they sign in to your app, move a guest's cards to them, and read a set back. The five write and collect-history calls go from your server only; GET /sets/{set} may also be called from a web page with a browser key tied to listed web addresses. The seventh, the list of apps on Pincast, is public and needs no key. The eighth, POST /test-apps, needs no key or account either: it makes a test app to try these calls with, and is the one call the older address doesn't take.\n\nAddresses: call https://api.pincast.fm/v1 with your key in the X-Pincast-Key header. The older address, https://www.pincaster.com/api/placecard/v1, and the header's older name, X-Placecard-Key, keep working: the same calls and the same answers, except that a key error at the older address names X-Placecard-Key.\n\nChecks run in this order on every call that takes a key: the key first (400 when X-Pincast-Key and X-Placecard-Key both come and differ, 401 without one, 403 for a wrong, revoked, expired or disabled one), then your key's limit (429), then whether this key may make this call and (for a browser key) its Origin header (403), then your app's daily quota (429), then the set id (400), then the Idempotency-Key when one is sent (400), then the body (400). Three more checks follow the body, each a 403: a collect that sends a whole card needs sets:write, a test key's call must name a test person, and a collect for a signed in person or a claim needs that person's sign-in link. Every error answers with the same JSON body: see the Error schema. On a 4xx its data says what to do: a code to branch on, the field at fault when there is one, and a fix in one sentence.\n\nRetries: every call that takes a key is safe to send again, and each write says how. POST /test-apps makes a new app each time, so send it again only after a failure. For the three writes (PUT a set, POST a collect, POST a claim) you can also send an Idempotency-Key header: Placecard keeps the first 200 answer to that key for 24 hours and answers a retry with it, marked Idempotent-Replayed: true, without running the call again.\n\nSign-in: when a person signs in to your app through id.pincast.fm, send their ID token to POST /people once. Placecard checks it with id.pincast.fm and links the person to your app. From then on your key can record collects (actor.source logto) and claims (to) for that person, and for nobody who hasn't signed in to your app: those calls answer 403. Guest collects need no link, and a guest token is never a person's id: a guest collect for an id that holds cards in your app as a signed-in person answers 409. Placecard reads only the token's issuer, subject, audience and times, and keeps none of the person's profile.\n\nKeys: a secret key may make every call from your server. A restricted key may make only the calls its abilities name from your server: sets:read for GET /sets/{set}, sets:write for PUT /sets/{set}, collects:read for GET /sets/{set}/collects, collects:write for POST /sets/{set}/collects, claims:write for POST /sets/{set}/claims and people:write for POST /people. A collect that sends a whole card creates or rewrites that card, so it needs sets:write too. A browser key (marked bk_) is tied to 1 to 10 exact listed web addresses and may call only GET /sets/{set} (with sets:read) for public sets, never any write call and never GET /sets/{set}/collects. Every browser-key call requires an Origin header matching one of that key's listed web addresses (missing or unlisted Origin answers 403 origin_refused), answers with Vary: Origin, and emits Access-Control-Allow-Origin set to that exact listed web address (never wildcard and never Allow-Credentials).\n\nTest keys: a test key reaches only its own test app and writes only for test people, whose ids start test_. Test people need no sign-in link, and POST /people takes testPerson in place of token and stores nothing. A test app holds at most 3 sets, 200 cards and 1,000 collects until someone claims it, then 20 sets, 2,000 cards and 20,000 collects. Each person's hold of a card counts as one collect, and so does a parent card held through it. A write past those limits answers 409 test_limit_reached. A write that adds nothing always goes through, so an app at its limit can still update what it holds and resend a collect.\n\nLimits: each server key takes 600 calls a minute, counted over the last 60 seconds, unless Pincast gave it a limit of its own. The key POST /test-apps makes takes 60. A browser key takes 120 calls a minute live and 60 calls a minute in test mode by default. Past that, a call answers 429 rate_limited with a Retry-After header, the seconds to wait, and the refused call counts toward nothing, so the call sent after the wait goes through.\n\nEach app also has a quota of calls for the UTC day, counted across its keys: 2,000 for a test app, 50,000 for a live app that isn't listed and 200,000 for a listed app, unless Pincast set one of its own. An app Pincast set up by hand, with no owner on the dashboard, has no quota. Past its quota, a call answers 429 quota_exceeded with a Retry-After header, the seconds to the next UTC midnight. That refused call adds nothing to the day, and it still takes a place in the key's minute. Calls refused for key kind, missing ability or unlisted Origin add nothing to the day either. Any other call that gets past the key check counts toward both, whatever it answers.\n\nPlacecard logs each call made with your key (its time, method, path without the query string, key and answer, never the body) and keeps the log 90 days. The list of apps has no limit of its own and logs nothing: its answer is the same for everyone, and the edge keeps it 5 minutes.\n\nThis file describes the registry as it runs today. The tests in tests/placecardApiV1.test.js send every example here to the real handlers and fail when an answer and this file disagree."
   },
@@ -560,6 +560,213 @@
       }
     }
   },
+  "webhooks": {
+    "collect.created": {
+      "post": {
+        "summary": "A person collected a card in your app",
+        "description": "Sent after Placecard records a collect on your app, for either a signed in person or a guest. Carries a thin payload with no coordinates, accuracy or presence flags. A card with a parent sends one event with both the card and its parent. A resend with the same card, actor and time keeps the same webhook-id and creates no second delivery. Verify webhook-signature against the raw body bytes with your endpoint's signing secret.",
+        "security": [],
+        "parameters": [
+          { "$ref": "#/components/parameters/WebhookId" },
+          { "$ref": "#/components/parameters/WebhookTimestamp" },
+          { "$ref": "#/components/parameters/WebhookSignature" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CollectCreatedEvent" },
+              "examples": {
+                "default": {
+                  "summary": "A signed in person collects a tree card and holds its parent species card for the first time",
+                  "value": {
+                    "type": "collect.created",
+                    "timestamp": "2026-11-14T15:04:05.120Z",
+                    "data": {
+                      "app": "demo",
+                      "mode": "live",
+                      "set": "central-park-trees",
+                      "card": { "key": "tree:2614648", "type": "tree" },
+                      "parent": { "key": "species:ginkgo", "first": true },
+                      "actor": { "id": "q8n2v5x7c1z4", "source": "logto" },
+                      "at": "2026-11-14T15:04:05.000Z",
+                      "first": true,
+                      "count": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Your receiver accepted the event. Any 2xx status counts as delivered." },
+          "410": { "description": "Your receiver asked Pincast to turn off this endpoint right away and drop pending deliveries." }
+        }
+      }
+    },
+    "review.approved": {
+      "post": {
+        "summary": "Pincast approved your live app for listing",
+        "description": "Sent to your live app's endpoints when Pincast approves its listing review. Your app now appears in GET /apps and its listed sets appear on Placecard. Verify webhook-signature against the raw body bytes with your endpoint's signing secret.",
+        "security": [],
+        "parameters": [
+          { "$ref": "#/components/parameters/WebhookId" },
+          { "$ref": "#/components/parameters/WebhookTimestamp" },
+          { "$ref": "#/components/parameters/WebhookSignature" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ReviewApprovedEvent" },
+              "examples": {
+                "default": {
+                  "summary": "A live app is approved and listed",
+                  "value": {
+                    "type": "review.approved",
+                    "timestamp": "2026-11-15T16:20:00.000Z",
+                    "data": {
+                      "app": "demo",
+                      "test_app": "test-k3f7x2m4qa",
+                      "mode": "live",
+                      "state": "approved",
+                      "listed": true,
+                      "reviewed_at": "2026-11-15T16:20:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Your receiver accepted the event. Any 2xx status counts as delivered." },
+          "410": { "description": "Your receiver asked Pincast to turn off this endpoint right away and drop pending deliveries." }
+        }
+      }
+    },
+    "review.declined": {
+      "post": {
+        "summary": "Pincast declined your live app's listing review",
+        "description": "Sent to your live app's endpoints when Pincast declines its listing review. Your live key keeps working, the app stays unlisted, and data.note says what to fix before asking again. Verify webhook-signature against the raw body bytes with your endpoint's signing secret.",
+        "security": [],
+        "parameters": [
+          { "$ref": "#/components/parameters/WebhookId" },
+          { "$ref": "#/components/parameters/WebhookTimestamp" },
+          { "$ref": "#/components/parameters/WebhookSignature" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ReviewDeclinedEvent" },
+              "examples": {
+                "default": {
+                  "summary": "A live app is declined with a reviewer note",
+                  "value": {
+                    "type": "review.declined",
+                    "timestamp": "2026-11-15T16:20:00.000Z",
+                    "data": {
+                      "app": "demo",
+                      "test_app": "test-k3f7x2m4qa",
+                      "mode": "live",
+                      "state": "declined",
+                      "listed": false,
+                      "reviewed_at": "2026-11-15T16:20:00.000Z",
+                      "note": "Add a working privacy page address, then ask for review again."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Your receiver accepted the event. Any 2xx status counts as delivered." },
+          "410": { "description": "Your receiver asked Pincast to turn off this endpoint right away and drop pending deliveries." }
+        }
+      }
+    },
+    "person.deleted": {
+      "post": {
+        "summary": "A person deleted their Pincast account",
+        "description": "Sent to every active outside app where the person signed in or collected as a signed in person, queued inside the same database transaction that deletes Pincast's own records. Test apps receive this event only for test people whose ids start test_. Delete every record your app holds for data.person.id within 30 days. Verify webhook-signature against the raw body bytes with your endpoint's signing secret.",
+        "security": [],
+        "parameters": [
+          { "$ref": "#/components/parameters/WebhookId" },
+          { "$ref": "#/components/parameters/WebhookTimestamp" },
+          { "$ref": "#/components/parameters/WebhookSignature" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PersonDeletedEvent" },
+              "examples": {
+                "default": {
+                  "summary": "A signed in person deleted their Pincast account",
+                  "value": {
+                    "type": "person.deleted",
+                    "timestamp": "2026-12-13T18:10:00.000Z",
+                    "data": {
+                      "app": "demo",
+                      "mode": "live",
+                      "person": { "id": "q8n2v5x7c1z4", "source": "logto" },
+                      "deleted_at": "2026-12-13T18:10:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Your receiver accepted the event. Any 2xx status counts as delivered." },
+          "410": { "description": "Your receiver asked Pincast to turn off this endpoint right away and drop pending deliveries." }
+        }
+      }
+    },
+    "webhook.test": {
+      "post": {
+        "summary": "A test event sent from the developer dashboard",
+        "description": "Sent only when you send a test event to one enabled endpoint from the developer dashboard. Endpoints do not subscribe to webhook.test. Verify webhook-signature against the raw body bytes with your endpoint's signing secret.",
+        "security": [],
+        "parameters": [
+          { "$ref": "#/components/parameters/WebhookId" },
+          { "$ref": "#/components/parameters/WebhookTimestamp" },
+          { "$ref": "#/components/parameters/WebhookSignature" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WebhookTestEvent" },
+              "examples": {
+                "default": {
+                  "summary": "A test event sent to one endpoint",
+                  "value": {
+                    "type": "webhook.test",
+                    "timestamp": "2026-12-13T18:00:00.000Z",
+                    "data": {
+                      "app": "test-k3f7x2m4qa",
+                      "mode": "test",
+                      "endpoint": "we_a2b3c4d5e6f7g2h3j4k5m6n7p2",
+                      "note": "A test event sent from the dashboard."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Your receiver accepted the event. Any 2xx status counts as delivered." },
+          "410": { "description": "Your receiver asked Pincast to turn off this endpoint right away and drop pending deliveries." }
+        }
+      }
+    }
+  },
   "components": {
     "securitySchemes": {
       "pincastKey": {
@@ -600,6 +807,30 @@
         "description": "Optional, on the three writes. A string your app makes for one request, a UUID for example, and sends again unchanged with each retry of that request. Placecard keeps the first 200 answer to it for 24 hours, for your app only. A retry with the same key and the same request (method, path and body; the order of keys in the body does not matter) answers that answer again, marked Idempotent-Replayed: true, and runs nothing. The same key with a different request answers 422. A refused call keeps nothing, so its retry runs again.",
         "schema": { "type": "string", "pattern": "^[\\x21-\\x7E]{1,255}$", "description": "1 to 255 visible ASCII characters, with no spaces." },
         "examples": { "retry": { "value": "5f0c2a9e-7d41-4b8e-a3c6-1e9d2b7f4a60" } }
+      },
+      "WebhookId": {
+        "name": "webhook-id",
+        "in": "header",
+        "required": true,
+        "description": "Standard Webhooks 1.0.0 event id, identical across every retry of the same event. Keep seen ids to handle deliveries once.",
+        "schema": { "type": "string", "pattern": "^msg_[a-z2-7]{26}$" },
+        "examples": { "default": { "value": "msg_a2b3c4d5e6f7g2h3j4k5m6n7p2" } }
+      },
+      "WebhookTimestamp": {
+        "name": "webhook-timestamp",
+        "in": "header",
+        "required": true,
+        "description": "Standard Webhooks 1.0.0 delivery time in whole Unix seconds. Refuse deliveries outside your replay window, five minutes by default.",
+        "schema": { "type": "string", "pattern": "^[0-9]+$" },
+        "examples": { "default": { "value": "1794669000" } }
+      },
+      "WebhookSignature": {
+        "name": "webhook-signature",
+        "in": "header",
+        "required": true,
+        "description": "Standard Webhooks 1.0.0 HMAC SHA-256 signature over webhook-id, a dot, webhook-timestamp, a dot, and the raw UTF-8 body bytes, prefixed with v1,. During a 24 hour secret rotation overlap, two space separated v1 signatures are sent, newest first.",
+        "schema": { "type": "string", "pattern": "^v1,[A-Za-z0-9+/]+={0,2}(?: v1,[A-Za-z0-9+/]+={0,2})*$" },
+        "examples": { "default": { "value": "v1,K5oZfzN95Z9UVu1EsfQmfVNQgiKhZ2t4f9d5m1k2abc=" } }
       }
     },
     "headers": {
@@ -1079,6 +1310,155 @@
           },
           "cardApp": { "type": "boolean", "description": "true when the app has cards on Placecard: a listed set with one card or more." },
           "cardCount": { "type": "integer", "minimum": 0, "description": "The cards in the app's listed sets that Placecard shows as cards: active ones that show on their own: not an experience (a walk, say), not a place (a tree), and with no parent or an experience for a parent." }
+        }
+      },
+      "WebhookMode": {
+        "type": "string",
+        "enum": ["test", "live"],
+        "description": "Whether the event belongs to a test app or a live app."
+      },
+      "CollectCreatedData": {
+        "type": "object",
+        "description": "Thin collect payload. Never includes coordinates, accuracy or presence flags. Receivers should ignore future added fields.",
+        "required": ["app", "mode", "set", "card", "parent", "actor", "at", "first", "count"],
+        "properties": {
+          "app": { "type": "string", "minLength": 1, "maxLength": 32, "description": "The app id that owns the collect." },
+          "mode": { "$ref": "#/components/schemas/WebhookMode" },
+          "set": { "$ref": "#/components/schemas/SetId" },
+          "card": {
+            "type": "object",
+            "required": ["key", "type"],
+            "properties": {
+              "key": { "$ref": "#/components/schemas/CardKey" },
+              "type": { "$ref": "#/components/schemas/CardType" }
+            }
+          },
+          "parent": {
+            "type": ["object", "null"],
+            "description": "The parent card held through this collect, or null when the card has no parent.",
+            "required": ["key", "first"],
+            "properties": {
+              "key": { "$ref": "#/components/schemas/CardKey" },
+              "first": { "type": "boolean", "description": "True when this collect is the person's first hold of the parent card." }
+            }
+          },
+          "actor": {
+            "type": "object",
+            "required": ["id", "source"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 255, "description": "The person's Logto id or the app's guest token." },
+              "source": { "type": "string", "enum": ["logto", "anonymous"] }
+            }
+          },
+          "at": { "$ref": "#/components/schemas/Time", "description": "When the collect happened, on the app's clock." },
+          "first": { "type": "boolean", "description": "True when this collect's time is the person's first hold of the card." },
+          "count": { "type": "integer", "minimum": 1, "description": "How many times this person collected the card directly." }
+        }
+      },
+      "CollectCreatedEvent": {
+        "type": "object",
+        "description": "Standard Webhooks 1.0.0 envelope for collect.created. Receivers should ignore future added fields.",
+        "required": ["type", "timestamp", "data"],
+        "properties": {
+          "type": { "type": "string", "const": "collect.created" },
+          "timestamp": { "$ref": "#/components/schemas/Time", "description": "When Placecard queued the event." },
+          "data": { "$ref": "#/components/schemas/CollectCreatedData" }
+        }
+      },
+      "ReviewApprovedData": {
+        "type": "object",
+        "description": "Payload for review.approved. Never includes reviewer id, review contact or a note field. Receivers should ignore future added fields.",
+        "required": ["app", "test_app", "mode", "state", "listed", "reviewed_at"],
+        "properties": {
+          "app": { "type": "string", "minLength": 1, "maxLength": 32, "description": "The live app id." },
+          "test_app": { "type": "string", "pattern": "^test-[a-z2-7]{10}$", "description": "The paired test app id." },
+          "mode": { "type": "string", "const": "live" },
+          "state": { "type": "string", "const": "approved" },
+          "listed": { "type": "boolean", "const": true },
+          "reviewed_at": { "$ref": "#/components/schemas/Time", "description": "When the listing review decision was recorded." }
+        }
+      },
+      "ReviewApprovedEvent": {
+        "type": "object",
+        "description": "Standard Webhooks 1.0.0 envelope for review.approved. Receivers should ignore future added fields.",
+        "required": ["type", "timestamp", "data"],
+        "properties": {
+          "type": { "type": "string", "const": "review.approved" },
+          "timestamp": { "$ref": "#/components/schemas/Time" },
+          "data": { "$ref": "#/components/schemas/ReviewApprovedData" }
+        }
+      },
+      "ReviewDeclinedData": {
+        "type": "object",
+        "description": "Payload for review.declined. Never includes reviewer id or review contact. Receivers should ignore future added fields.",
+        "required": ["app", "test_app", "mode", "state", "listed", "reviewed_at", "note"],
+        "properties": {
+          "app": { "type": "string", "minLength": 1, "maxLength": 32, "description": "The live app id." },
+          "test_app": { "type": "string", "pattern": "^test-[a-z2-7]{10}$", "description": "The paired test app id." },
+          "mode": { "type": "string", "const": "live" },
+          "state": { "type": "string", "const": "declined" },
+          "listed": { "type": "boolean", "const": false },
+          "reviewed_at": { "$ref": "#/components/schemas/Time", "description": "When the listing review decision was recorded." },
+          "note": { "type": "string", "minLength": 1, "maxLength": 500, "description": "What the developer should fix before asking for review again." }
+        }
+      },
+      "ReviewDeclinedEvent": {
+        "type": "object",
+        "description": "Standard Webhooks 1.0.0 envelope for review.declined. Receivers should ignore future added fields.",
+        "required": ["type", "timestamp", "data"],
+        "properties": {
+          "type": { "type": "string", "const": "review.declined" },
+          "timestamp": { "$ref": "#/components/schemas/Time" },
+          "data": { "$ref": "#/components/schemas/ReviewDeclinedData" }
+        }
+      },
+      "PersonDeletedData": {
+        "type": "object",
+        "description": "Payload for person.deleted. Receivers should ignore future added fields.",
+        "required": ["app", "mode", "person", "deleted_at"],
+        "properties": {
+          "app": { "type": "string", "minLength": 1, "maxLength": 32, "description": "The app id receiving the deletion notice." },
+          "mode": { "$ref": "#/components/schemas/WebhookMode" },
+          "person": {
+            "type": "object",
+            "required": ["id", "source"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 255, "description": "The deleted person's Logto id." },
+              "source": { "type": "string", "const": "logto" }
+            }
+          },
+          "deleted_at": { "$ref": "#/components/schemas/Time", "description": "When Pincast committed the personal data deletion." }
+        }
+      },
+      "PersonDeletedEvent": {
+        "type": "object",
+        "description": "Standard Webhooks 1.0.0 envelope for person.deleted. Receivers should ignore future added fields.",
+        "required": ["type", "timestamp", "data"],
+        "properties": {
+          "type": { "type": "string", "const": "person.deleted" },
+          "timestamp": { "$ref": "#/components/schemas/Time" },
+          "data": { "$ref": "#/components/schemas/PersonDeletedData" }
+        }
+      },
+      "WebhookTestData": {
+        "type": "object",
+        "description": "Payload for webhook.test sent from the developer dashboard. Receivers should ignore future added fields.",
+        "required": ["app", "mode", "endpoint", "note"],
+        "properties": {
+          "app": { "type": "string", "minLength": 1, "maxLength": 32, "description": "The app id that owns the endpoint." },
+          "mode": { "$ref": "#/components/schemas/WebhookMode" },
+          "endpoint": { "type": "string", "pattern": "^we_[a-z2-7]{26}$", "description": "The webhook endpoint id." },
+          "note": { "type": "string", "minLength": 1, "description": "Short confirmation message for the test delivery." }
+        }
+      },
+      "WebhookTestEvent": {
+        "type": "object",
+        "description": "Standard Webhooks 1.0.0 envelope for webhook.test. Receivers should ignore future added fields.",
+        "required": ["type", "timestamp", "data"],
+        "properties": {
+          "type": { "type": "string", "const": "webhook.test" },
+          "timestamp": { "$ref": "#/components/schemas/Time" },
+          "data": { "$ref": "#/components/schemas/WebhookTestData" }
         }
       }
     }

@@ -7,7 +7,16 @@ Dates are Eastern time. An addition comes in a new minor version. In the API, a 
 
 ## The API
 
-The calls at `https://api.pincast.fm/v1`, version 1.1.0. Before the version rule, the changes from 2026-11-17 to 2026-11-22 all came inside 1.0.0. Each release since then raises the number.
+The calls at `https://api.pincast.fm/v1`, version 1.2.0. Before the version rule, the changes from 2026-11-17 to 2026-11-22 all came inside 1.0.0. Each release since then raises the number.
+
+### 1.2.0, 2026-12-13
+
+Signed HTTPS webhooks ([guide](/guides/webhooks)), described under top-level `webhooks` in the OpenAPI 3.1 file.
+
+- Five Standard Webhooks 1.0.0 events (`collect.created`, `review.approved`, `review.declined`, `person.deleted` and `webhook.test`) signed with `webhook-id`, `webhook-timestamp` and `webhook-signature` headers. Payloads are thin: `collect.created` never carries location coordinates, accuracy or presence flags.
+- Setup on your app's **Webhooks** tab on the [dashboard](https://pincast.fm/developers/dashboard): up to 5 public HTTPS port-443 endpoints per mode (test and live separately), show-once `whsec_` signing secrets, **Send test event**, and 24-hour dual-signature overlap when rotating a secret.
+- Delivery, retry and turn-off rules: 15-second timeout, `3xx` redirects refused, up to 10 attempts over about 3 days 4 hours (honoring `Retry-After` up to 24 hours), immediate turn-off on `410 Gone`, automatic turn-off after the 10th failure when no 2xx landed since the event was created, and 30-day delivery history retention.
+- Public lag health check at `https://api.pincast.fm/webhooks/health` (no key required, cached 30 seconds).
 
 ### 1.1.0, 2026-12-10
 

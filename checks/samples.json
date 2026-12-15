@@ -311,6 +311,52 @@
       "first": "import { ResendQueue } from '@pincast/api/resend-queue'",
       "mark": "runs"
     },
+    { "page": "guides/webhooks.mdx", "n": 0, "first": "npm install standardwebhooks", "mark": "skipped", "reason": "Changes the reader's project by installing standardwebhooks, which is not bundled in the sample runner", "syntax": true },
+    {
+      "page": "guides/webhooks.mdx",
+      "n": 1,
+      "first": "import { createServer } from 'node:http'",
+      "mark": "skipped",
+      "reason": "Starts an HTTP webhook receiver server, which doesn't exit, and imports standardwebhooks",
+      "syntax": true
+    },
+    { "page": "guides/webhooks.mdx", "n": 2, "first": "PINCAST_WEBHOOK_SECRET=whsec_ZXhhbXBsZS13ZWJob29rLXNlY3JldC1", "mark": "skipped", "reason": "Starts the webhook receiver server from block 1, which doesn't exit", "syntax": true },
+    { "page": "guides/webhooks.mdx", "n": 3, "first": "PINCAST_WEBHOOK_SECRET=whsec_ZXhhbXBsZS13ZWJob29rLXNlY3JldC1", "mark": "skipped", "reason": "Posts a signed local webhook to the listening server on localhost:3000 from block 2", "syntax": true },
+    {
+      "page": "guides/webhooks.mdx",
+      "n": 4,
+      "first": "{",
+      "mark": "response",
+      "schema": "CollectCreatedEvent"
+    },
+    {
+      "page": "guides/webhooks.mdx",
+      "n": 5,
+      "first": "{",
+      "mark": "response",
+      "schema": "ReviewApprovedEvent"
+    },
+    {
+      "page": "guides/webhooks.mdx",
+      "n": 6,
+      "first": "{",
+      "mark": "response",
+      "schema": "ReviewDeclinedEvent"
+    },
+    {
+      "page": "guides/webhooks.mdx",
+      "n": 7,
+      "first": "{",
+      "mark": "response",
+      "schema": "PersonDeletedEvent"
+    },
+    {
+      "page": "guides/webhooks.mdx",
+      "n": 8,
+      "first": "{",
+      "mark": "response",
+      "schema": "WebhookTestEvent"
+    },
     { "page": "quickstart.mdx", "n": 0, "first": "npm create pincast my-app", "mark": "skipped", "reason": "Makes a test app through the no-account route, which the samples never call. create-pincast's and pincast-cli's own tests cover it. The runner starts from the template it copies, with the test key in .env", "syntax": true },
     { "page": "quickstart.mdx", "n": 1, "first": "Your app is ready in my-app, with the test app test-k3f7x2m4", "mark": "skipped", "reason": "What npm create pincast prints. create-pincast's tests check it" },
     { "page": "quickstart.mdx", "n": 2, "first": "cd my-app", "mark": "skipped", "reason": "Starts a dev server, which doesn't exit" },
