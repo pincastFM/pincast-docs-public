@@ -46,6 +46,16 @@ Later that day, the address `https://api.pincast.fm/v1` and the `X-Pincast-Key` 
 
 `@pincast/placecard-kit`, the card table for a Vue 3 app ([guide](/guides/card-table)). It has two lines on npm: the main line, under the `latest` tag, and the 1.6 line, under `kit-1-6`, for apps that stay on 1.6.
 
+### 1.24.0, 2026-12-19
+
+The card feel: one turn, one light and one press for every card, apart from the printed stock. Every card feels as it did in 1.23.0 until you set `feel`.
+
+- `ttFeelOn(card, data)` says whether a card feels, that is, where the light and the press land. The card's own `feel` (a boolean) wins, then its face entry's `feel`, and otherwise a card feels where it prints (`ttPrintOn`). A face that feels carries `data-feel` on its root, and `data-print` now draws only the printed stock.
+- `TtCard` and `TtTable` take `feel`: `true`, `false` or the options of `ttPrint`. It starts the light and the press on the cards that feel. Unset, `print` decides as before.
+- `ttTurn({ el, side, ... })` is the turn of `TtCard` without Vue, for an app that keeps its own card shell. A tap, Enter or Space turns the card. A sideways swipe follows the thumb and finishes the way it went past 64 px (or 18% of the card's width, if less) or past 50 degrees, and settles back short of that. Under reduced motion the two sides crossfade. `ttTurnTransform(deg)` gives the turning card's transform.
+- `ttPrint` takes `light`: `'phone'` (the default) follows the phone's tilt and else the finger, `'finger'` follows the finger only, so iOS never asks for motion access, and `false` gives no light.
+- A conformance golden that holds a printing face gains `data-feel` once. Write it again with `UPDATE_GOLDENS=1` and read the diff.
+
 ### 1.23.0, 2026-12-19
 
 The timeline back: any card can carry a short list of dated lines on its back in place of a narrated story. Nothing changes until a card sets `backMode: 'timeline'`, and a card without it draws as before.
