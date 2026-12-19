@@ -46,6 +46,15 @@ Later that day, the address `https://api.pincast.fm/v1` and the `X-Pincast-Key` 
 
 `@pincast/placecard-kit`, the card table for a Vue 3 app ([guide](/guides/card-table)). It has two lines on npm: the main line, under the `latest` tag, and the 1.6 line, under `kit-1-6`, for apps that stay on 1.6.
 
+### 1.23.0, 2026-12-19
+
+The timeline back: any card can carry a short list of dated lines on its back in place of a narrated story. Nothing changes until a card sets `backMode: 'timeline'`, and a card without it draws as before.
+
+- Set `backMode: 'timeline'` and `timeline`, a list of `{ when, text }` rows, oldest first. Every kit face draws the rows on its back under a Timeline heading (`labels.timeline`; `''` drops the heading). A locked Studio card shows none of them.
+- `ttTimeline(card)` returns the rows a back draws: at most 8, each `when` cut to 24 characters and each `text` to 280 (`TT_TIMELINE_LIMITS`). A row missing either is dropped.
+- A timeline card has no narration, and `ttNarrated(card)` is false for one. Pass `useTtStory` the story only when it is true: `() => ttNarrated(card) ? card.story : null`.
+- In server rendering, each card back gains one empty Vue fragment comment. It prints nothing on the page and hydrates cleanly.
+
 ### 1.22.0, 2026-12-10
 
 A walk given as a gift: the new `gift` subpath, `@pincast/placecard-kit/gift`, the same for every app. Nothing changes until your app calls it. No face, markup or record changes.
