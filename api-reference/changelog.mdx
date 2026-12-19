@@ -46,6 +46,18 @@ Later that day, the address `https://api.pincast.fm/v1` and the `X-Pincast-Key` 
 
 `@pincast/placecard-kit`, the card table for a Vue 3 app ([guide](/guides/card-table)). It has two lines on npm: the main line, under the `latest` tag, and the 1.6 line, under `kit-1-6`, for apps that stay on 1.6.
 
+### 1.25.0, 2026-12-19
+
+The feel on every card: every card now has the light and the press unless you turn them off, so a card your app already draws changes on this bump.
+
+- `ttFeelOn(card, data)` is `true` by default. A card feels unless its own `feel` or its face entry's `feel` is `false`. `ttPrintOn` stays as it was, so a face can print and not feel, or feel and not print.
+- `TtFace` puts `data-feel` on every face root that feels, printing or not. Faces that printed nothing before (`stop`, `destination`, a face of your own) now get the light, the press, the card's depth and the print shadow. The printed stock stays where it was.
+- `TtCard` and `TtTable` run the light and the press when `feel` is unset, with `print`'s options when `print` is an object. The light follows the phone's tilt (`light: 'phone'`).
+- On iOS the first tap on a button or a card on a page asks for motion access, and the walker's answer is kept: in the host's storage and in a cookie on the widest domain the browser accepts, so every host under one site shares it. After a "no", no page there asks again and the light follows the finger. After a "yes", the light follows the phone from the start; Safari keeps the permission itself, so a later visit may still see Safari ask. `ttMotionMemory` reads, sets and clears it.
+- `ttPrint` takes `memory`: `false` keeps nothing, or pass your own `{ get, set }` to keep the answer elsewhere, such as on a signed-in account. `light: 'finger'` follows the finger only and never asks.
+- To keep 1.24.0: `feel: false` on a card or a face entry takes `data-feel` off its faces, and `feel: false` on `TtCard` or `TtTable` stops the light and the press there.
+- Goldens: browser markup gains `data-feel` on every face root, and a mounted `TtCard` or `TtTable` root gains `data-tt-light="on"` and `data-tt-tilt="on"`. Server markup gains only `data-feel`. Write your conformance goldens again with `UPDATE_GOLDENS=1` and read the diff.
+
 ### 1.24.0, 2026-12-19
 
 The card feel: one turn, one light and one press for every card, apart from the printed stock. Every card feels as it did in 1.23.0 until you set `feel`.
