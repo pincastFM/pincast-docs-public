@@ -46,6 +46,14 @@ Later that day, the address `https://api.pincast.fm/v1` and the `X-Pincast-Key` 
 
 `@pincast/placecard-kit`, the card table for a Vue 3 app ([guide](/guides/card-table)). It has two lines on npm: the main line, under the `latest` tag, and the 1.6 line, under `kit-1-6`, for apps that stay on 1.6.
 
+### 1.25.1, 2026-12-19
+
+The open card's shadow, a fix to 1.25.0 for every app.
+
+- A card that feels and doesn't print takes your app's stage shadow, `var(--shadow-stage)`, again, at rest and when held, as it did before 1.25.0. A theme's `--pc-rest` and `--pc-lift` still come first, and a card that prints keeps 1.25.0's shadow.
+- The row under the open card (`.tt-st-act`) paints above the card's shadow, so the shadow no longer darkens its buttons. The row takes `isolation: isolate` and no position, so on a laptop the previous and next arrows stay beside the card.
+- No markup, class, token, label or record changes, and every golden holds.
+
 ### 1.25.0, 2026-12-19
 
 The feel on every card: every card now has the light and the press unless you turn them off, so a card your app already draws changes on this bump.
