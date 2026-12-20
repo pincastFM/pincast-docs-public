@@ -44,7 +44,19 @@ Later that day, the address `https://api.pincast.fm/v1` and the `X-Pincast-Key` 
 
 ## The kit
 
-`@pincast/placecard-kit`, the card table for a Vue 3 app ([guide](/guides/card-table)). It has two lines on npm: the main line, under the `latest` tag, and the 1.6 line, under `kit-1-6`, for apps that stay on 1.6.
+`@pincast/placecard-kit`, the card table for a Vue 3 app ([guide](/guides/card-table)). It has three lines on npm: the main line, under the `latest` tag; the 1.13 line, under `kit-1-13`, for apps that stay on 1.13; and the 1.6 line, under `kit-1-6`, for apps that stay on 1.6.
+
+### 1.26.0, 2026-12-20
+
+The motion answer on the walker's account: a walker signed in on id.pincast.fm answers iOS's motion question once for every app and every phone. Nothing changes until your app turns it on.
+
+- `ttMotionAccount(url)` is a `memory` for `ttPrint` that keeps the answer on the walker's Pincast account as well as on the site. Turn it on with `ttPrint({ memory: ttMotionAccount('/api/me/motion') })`.
+- Your app serves that one same-origin `url`. `GET` answers 200 `{ motion, at }` (`'yes'` or `'no'`, and the time it was given in ms), or 204 when nothing is kept or no one is signed in. `PUT` takes `{ motion, at }`, and `DELETE` forgets it.
+- The page reads the account once, however many cards mount, and waits about 1.2 s for it. The newer answer wins both ways, so an answer given before signing in goes up to the account.
+- A "no" counts for 30 days from when it was given (`TT_MOTION_NO_DAYS`), and then the next tap asks again. A "yes" keeps. A timeout, a network failure or a refusal (401, 403) leaves the site's answer, and nothing on the card changes.
+- `clear()` forgets the answer on the site and the account. `ttMotionMemory` stays the default, and a "no" kept there alone does not run out.
+- The 1.13 line carries it in 1.13.1, under `kit-1-13`.
+- No markup, class, token, label or record changes, and every golden holds.
 
 ### 1.25.1, 2026-12-19
 
@@ -148,6 +160,16 @@ Landing by linger and tap, in the `arrival` subpath. A player who stays close to
 ### 1.14.0, 2026-12-08
 
 One-tap Share, in the new `share` subpath. Its functions open the device's share sheet with a card's image as a file and a caption that ends in the card's link, and can copy the caption for apps that drop it. The kit draws no Share button, so nothing changes until your app calls them.
+
+### 1.13.1, 2026-12-20
+
+The motion answer, kept, on the 1.13 line for apps that stay on 1.13. It brings back 1.25.0's `memory` option and `ttMotionMemory` and 1.26.0's `ttMotionAccount`, and nothing else from 1.14.0 to 1.26.0. It carries the `kit-1-13` tag, and `latest` stays on the newest release.
+
+- One default changes. On iOS, `ttPrint` keeps the walker's answer on the site, so after a "no" no page there asks again and the light follows the finger. After a "yes", the light follows the phone from the start. `ttPrint({ memory: false })` keeps 1.13.0's way, asking on every page.
+- `ttMotionMemory` reads, sets and clears the site's answer. It sits in the host's storage and in a cookie on the widest domain the browser accepts, so every host under one site shares it. `TT_MOTION_KEY` names it.
+- `ttMotionAccount(url)` keeps the answer on the walker's account too, as in 1.26.0: `ttPrint({ memory: ttMotionAccount('/api/me/motion') })`, with your app serving that url. A "no" kept on the account counts for 30 days (`TT_MOTION_NO_DAYS`).
+- On this line `light` is still on or off, and the cards that print are still found by `data-print`.
+- No markup, class, token, label, record or emit changes, and every golden holds.
 
 ### 1.13.0, 2026-11-29
 
