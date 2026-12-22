@@ -1,0 +1,120 @@
+---
+title: "Build a scavenger hunt app where people collect cards"
+sidebarTitle: "Scavenger hunt app"
+description: "Build a scavenger hunt where your app owns stops, clues and arrival checks, Pincast stores the card set and collects, and @pincast/placecard-kit shows what people found."
+---
+
+In a Pincast scavenger hunt, your app runs the hunt and Pincast handles the cards. Your server stores the clues, decides when someone solved a stop, and sends one call to record the card. Pincast holds the card set, keeps each person's collects under one account at `id.pincast.fm`, and provides `@pincast/placecard-kit` to draw the collection.
+
+Building on Pincast is free: keys, the card kit, sign-in, test apps and a listing cost nothing.
+
+## What your app owns, and what Pincast keeps
+
+- **Your app owns:** the stop list, clues, answer or arrival checks (a code word, a QR code, a photo check or a server distance check), hints and any prize logic. Pincast never checks where a person is or runs geofences.
+- **Pincast keeps:** your card set and card faces (`PUT /sets/{set}`), each collect (`POST /sets/{set}/collects`), guest-to-account claims (`POST /sets/{set}/claims`), and sign-in at `id.pincast.fm`.
+- **Who sees the cards:** your app reads only its own sets (`GET /sets/{set}/collects`). A person's Pincast account holds their cards across every Pincast app, and Placecard shows all of them together.
+
+## 1. Start a test app with no account
+
+Run `npx @pincast/cli init` (or `npm create pincast`) to create a working starter project and a 7-day test app. The command writes `PINCAST_KEY` into `.env` without printing it. Leave `.env` closed: your code reads `PINCAST_KEY` from the environment, and the `pincast` command reads `.env` on its own.
+
+```sh
+npx @pincast/cli init city-hunt
+cd city-hunt
+```
+
+## 2. Register your hunt's card set
+
+Create one set for the hunt. Add an `experience` card for the hunt itself and one `stop` card per clue, setting `parent` on each stop card to the hunt's key. Keep the JSON file in your repo so your server can render card faces and resend updates whenever clues change.
+
+```json data/hunt-set.json
+{
+  "name": "Downtown Photo Hunt",
+  "meta": { "city": "Brooklyn", "listed": false },
+  "cards": [
+    {
+      "key": "hunt:downtown-2026",
+      "type": "experience",
+      "title": "Downtown Photo Hunt",
+      "subtitle": "Six stops around Fulton Street",
+      "fact": "Find all six clues on foot"
+    },
+    {
+      "key": "stop:clock-tower",
+      "type": "stop",
+      "parent": "hunt:downtown-2026",
+      "title": "The Brass Clock",
+      "subtitle": "Stop 1",
+      "fact": "Built in 1904 above the ferry entrance",
+      "rarity": "Common",
+      "lat": 40.6928,
+      "lng": -73.9903
+    },
+    {
+      "key": "stop:iron-arch",
+      "type": "stop",
+      "parent": "hunt:downtown-2026",
+      "title": "The Iron Arch",
+      "subtitle": "Stop 2",
+      "fact": "Cast in Greenpoint for the 1898 market",
+      "rarity": "Uncommon",
+      "lat": 40.6951,
+      "lng": -73.9879
+    }
+  ]
+}
+```
+
+Push the set from your terminal with the `pincast` command (it reads `PINCAST_KEY` from `.env` automatically):
+
+```sh
+npx @pincast/cli sets put data/hunt-set.json --set downtown-photo-hunt
+```
+
+## 3. Check the clue on your server and record the collect
+
+When a player submits an answer, scans a stop QR or taps Check in, your server verifies the stop first. Only after your check passes does your server call Pincast with `@pincast/api` (which sends `X-Pincast-Key`, attaches an `Idempotency-Key` on writes and waits out 429 or 503 answers).
+
+```js server/check-stop.js
+import { Pincast, testActor } from '@pincast/api'
+
+const pincast = new Pincast() // reads PINCAST_KEY from the environment
+
+const STOP_ANSWERS = new Map([
+  ['stop:clock-tower', '1904'],
+  ['stop:iron-arch', 'GREENPOINT'],
+])
+
+export async function awardStop({ stopKey, guess, actor, solvedAt }) {
+  const expected = STOP_ANSWERS.get(stopKey)
+  if (!expected || String(guess || '').trim().toUpperCase() !== expected) {
+    return { ok: false, reason: 'wrong_answer' }
+  }
+
+  // Under a test key, actor ids must start with test_. With a live key,
+  // pass your device guest token ({ id: guestToken, source: 'anonymous' })
+  // or the Logto id returned by POST /people ({ id: personId, source: 'logto' }).
+  const target = actor || testActor('demo')
+  const result = await pincast.postCollect('downtown-photo-hunt', {
+    card: stopKey,
+    actor: target,
+    at: solvedAt || new Date().toISOString(),
+  })
+
+  return { ok: true, first: result.first, count: result.count }
+}
+```
+
+Always send `at` on your app's clock. If a player's phone retries the same solve, Pincast treats a collect with the same card, person and timestamp as already recorded instead of double-counting it.
+
+## 4. Let guests play first, then keep their cards
+
+Let players start the hunt immediately under a random guest token your server stores in an HTTP-only cookie (`actor.source: "anonymous"`). When they want to save progress across devices or see their cards in Placecard, sign them in through `id.pincast.fm`, link their ID token with `POST /people`, and move their guest cards with `POST /sets/downtown-photo-hunt/claims`.
+
+See [Sign a person in](/guides/sign-in) for the full OIDC and claim flow.
+
+## 5. Show collected cards and track completion
+
+- **Draw the player's card shelf:** fetch the person's held cards on your server with `GET /sets/downtown-photo-hunt/collects?actor=<id>`, join each key to your local `data/hunt-set.json`, and pass the list to `@pincast/placecard-kit` so players can sort, filter and flip cards. [Show the kit's card table](/guides/card-table) walks through the Vue setup.
+- **Unlock a completion bonus:** subscribe a server endpoint to the `collect.created` webhook on the [dashboard](https://pincast.fm/developers/dashboard). When a player collects the final stop card, your server can award a bonus `foil: true` trophy card or mark the hunt complete. See [Webhooks](/guides/webhooks).
+- **Go live:** move from test people (`test_`) to real players from your app's **Go live** tab. [Quickstart](/quickstart) and [Appear in the directory and in Placecard](/guides/directory-and-placecard) cover listing and review.

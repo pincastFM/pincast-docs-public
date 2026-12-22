@@ -1,0 +1,39 @@
+---
+title: "Pincast vs building your own cards table (Postgres or Supabase)"
+sidebarTitle: "Pincast vs your own cards table"
+description: "Factual comparison of Pincast's Placecard registry and card kit against building your own cards, collects and sign-in tables in Postgres or Supabase."
+---
+
+When building a scavenger hunt, walking tour, park trail or check-in passport, you can either store card definitions and collects in your own Postgres or Supabase tables, or use Pincast's Placecard registry and keep your database focused on your app's own domain data.
+
+Building on Pincast is free: keys, the card kit, sign-in, test apps and a listing cost nothing.
+
+## What changes between the two approaches
+
+| Capability | Pincast (Placecard registry + kit) | Your own Postgres or Supabase tables |
+| :- | :- | :- |
+| Card catalog and retirement | Built in via `PUT /sets/{set}`; retiring a card stops new collects while holders keep it | You design tables, versioning and soft-delete rules |
+| Parent and child cards (such as trees under a species) | Built in via `parent`; collecting a child grants the parent and records `via` | You write join tables, triggers or application logic |
+| Idempotent collects and repeat visits | Built in via `Idempotency-Key` (24-hour replay) and `at` deduplication with `count` and `first` | You design unique constraints, replay tables and retry logic |
+| Guest play and claim transfer on sign-in | Built in via anonymous guest tokens plus `POST /sets/{set}/claims` (merges counts and earliest timestamp) | You build guest cookies, merge transactions and race-condition guards |
+| Player accounts across apps | One `id.pincast.fm` OIDC account across every Pincast app, plus cards shown together in Placecard | Account exists only inside your app; no shared collection across apps |
+| Card collection UI | Optional `@pincast/placecard-kit` Vue card table (sort, filter, flip, card feel) | You build and maintain card UI components from scratch |
+| Signed webhooks on collects and account deletion | Built in Standard Webhooks 1.0.0 (`collect.created`, `person.deleted`, review events) | You build an outbox, signing, retry schedule and delivery log |
+| Location or presence checks | Your app or a location service decides presence; Pincast never checks coordinates or runs geofences | Your app or a location service decides presence |
+| Cost to build and run | Free: keys, card kit, sign-in, test apps and directory listing cost nothing | Database hosting, auth billing and maintenance time |
+
+## Keep your own database for app logic
+
+Using Pincast doesn't prevent you from using Postgres or Supabase for the rest of your app. Most apps keep stops, clues, partner PINs, visitor notes or local caches in their own database, and send only the card catalog and verified collects to Pincast. Each app reads only its own sets from Pincast; a person's Pincast account holds their cards across apps and Placecard shows them all.
+
+If your app already has its own accounts, you can keep them too: treat `id.pincast.fm` as an optional "Connect Pincast" step, keep one random guest token per account on your server until they connect, and move their cards with `POST /sets/{set}/claims` when they do ([How the pieces fit](/concepts/how-it-fits)).
+
+## When building your own cards table makes more sense
+
+Build your own tables directly when:
+
+- Your collectibles need mutating item states Pincast doesn't model, such as player-to-player trading, burning, crafting or deleting collects (no Pincast API call deletes a collect).
+- Your project must store every record inside one private database with zero external registry or third-party OIDC sign-in.
+- You don't want cards to appear in Placecard or connect to cross-app player collections.
+
+To try Pincast without creating an account or standing up a database, run `npx @pincast/cli init` (or `npm create pincast`). It creates a 7-day test app and writes `PINCAST_KEY` to `.env` without printing it ([Quickstart](/quickstart)).

@@ -1,0 +1,40 @@
+---
+title: "Pincast vs game backends (PlayFab, Nakama)"
+sidebarTitle: "Pincast vs game backends"
+description: "When to use Pincast's collectible card registry and card kit versus a general-purpose game backend such as PlayFab or Nakama."
+---
+
+General-purpose game backends such as PlayFab and Nakama are built for multiplayer games: real-time sessions, matchmaking, virtual currencies, stores, leaderboards and custom game servers. Pincast is narrower on purpose: it is a collectible card registry, shared player account system (`id.pincast.fm`) and card table UI kit (`@pincast/placecard-kit`) built for real-world place apps such as scavenger hunts, walking tours, park trails and partner check-in passports.
+
+Building on Pincast is free: keys, the card kit, sign-in, test apps and a listing cost nothing.
+
+## Scope comparison
+
+| Area | Pincast | General-purpose game backends (PlayFab, Nakama) |
+| :- | :- | :- |
+| Primary job | Real-world collectible card sets, place cards, collects and shared player collections | Multiplayer rooms, matchmaking, inventories, virtual economies, leaderboards and game server hosting |
+| API surface | Eight REST calls (`https://api.pincast.fm/v1`), typed Node client (`@pincast/api`), CLI (`@pincast/cli`) and MCP server | Large SDKs across Unity, Unreal, C++, Go or TypeScript with server modules |
+| Collectible card model | First-class sets, cards, parent-child hierarchies, rarities, foil and non-destructive retirement | Modeled inside generic inventory items or custom storage objects |
+| Guest-to-account claims | Built-in anonymous guest collects and per-set `POST /sets/{set}/claims` merge | Built around platform/device account linking; collection merge logic varies by setup |
+| Cross-app player collection | One Pincast account (`id.pincast.fm`) holds a person's cards across apps, shown together in Placecard (each app still reads only its own sets) | Siloed per game title or publisher studio |
+| Ready-made card UI | `@pincast/placecard-kit` Vue 3 card table with sort, filter, flip and tactile card feel | No built-in web card table UI |
+| Location and geofencing | Not built in: your app or a location service (such as Radar or Mapbox) checks presence before calling Pincast | Not built in: your app or a location service checks presence |
+| Developer pricing | Free: keys, card kit, sign-in, test apps and listing cost nothing | Tiered usage billing or self-hosted cluster infrastructure |
+
+## When Pincast fits better
+
+Pick Pincast when your app awards cards, stamps or badges for finding real places and you want:
+
+- A minimal HTTP registry you can integrate from any server in minutes with `npx @pincast/cli init` (or `npm create pincast`), with no account required to start testing.
+- Built-in idempotent collects, guest-to-account claims, Standard Webhooks (`collect.created`, `person.deleted`) and an optional card table kit for web apps.
+- A shared collection on Placecard where players keep cards from your app alongside cards from other real-world apps, plus optional listing in the Pincast directory ([Appear in the directory and in Placecard](/guides/directory-and-placecard)).
+
+## When a game backend fits better
+
+Pick PlayFab, Nakama or a similar game backend when your app needs:
+
+- Real-time multiplayer state, authoritative game loops, lobbies or matchmaking.
+- Virtual currencies, player-to-player trading, consumable inventories or in-game storefronts.
+- Native Unity or Unreal engine SDK workflows rather than a web or server HTTP API.
+
+You can also pair them: run real-time game state or leaderboards in your game backend, and record permanent place-card milestones to Pincast from your server when a player completes a real-world stop.

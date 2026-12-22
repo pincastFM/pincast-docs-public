@@ -1,0 +1,98 @@
+---
+title: "Pair Pincast with a location service (Radar, Mapbox or your own check)"
+sidebarTitle: "Pair with Radar, Mapbox or your check"
+description: "Pincast never checks where a person is or runs geofences. Pair Radar, Mapbox or your own server check with POST /v1/sets/{set}/collects and @pincast/placecard-kit."
+---
+
+Pincast never checks where a person is, runs no geofences and evaluates no GPS fixes. Your app or a location service decides that a person reached a place. Once that check passes, your server calls `POST /v1/sets/{set}/collects` with `X-Pincast-Key`, and `@pincast/placecard-kit` displays the cards they hold.
+
+Building on Pincast is free: keys, the card kit, sign-in, test apps and a listing cost nothing.
+
+## Clean separation of jobs
+
+| Job | Owner |
+| :- | :- |
+| Map rendering, walking directions, geofence detection or distance math | Radar, Mapbox or your app's server |
+| Card catalog, card faces and set metadata | Pincast (`PUT /sets/{set}`) |
+| Recording idempotent collects and repeat visit counts | Pincast (`POST /sets/{set}/collects`) |
+| Cross-app player sign-in and guest-to-account card claims | Pincast (`id.pincast.fm`, `POST /people`, `POST /sets/{set}/claims`) |
+| Rendering the collected card table in your app | `@pincast/placecard-kit` (optional; or your own UI) |
+
+Each app reads only its own sets (`GET /sets/{set}/collects`). A person's Pincast account holds all of their cards across apps, and Placecard shows them all together.
+
+## Start a test app first
+
+Create a local project and a 7-day test app with no account:
+
+```sh
+npx @pincast/cli init location-cards-demo
+cd location-cards-demo
+```
+
+`npx @pincast/cli init` (and `npm create pincast`) saves `PINCAST_KEY` in `.env` without printing it. Leave `.env` closed: your server reads `PINCAST_KEY` from the environment, and the `pincast` command reads `.env` itself.
+
+## Pattern 1: Radar geofence webhooks
+
+If you use Radar for background geofencing or entry verification, keep Radar and Pincast connected purely on your server:
+
+1. Give each Radar geofence an `externalId` that matches (or maps on your server to) a card `key` in your Pincast set, such as `stop:lighthouse`.
+2. In Radar, point a geofence entry webhook (`entered_geofence`) at an HTTPS route on your server.
+3. Verify Radar's webhook secret on your server, map the arrival's person identifier to your app's Pincast `actor` (a device guest token with `source: "anonymous"`, or a linked `logto` id from `POST /people`), and call `POST /v1/sets/{set}/collects`.
+4. Pass Radar's event timestamp as `at` and Radar's event id as `Idempotency-Key` so webhook retries never double-count a visit.
+
+```js server/radar-webhook.js
+import { Pincast } from '@pincast/api'
+
+const pincast = new Pincast() // reads PINCAST_KEY from the environment
+
+// Called after your server verifies the Radar webhook secret and extracts
+// the event id, arrival time, geofence externalId and your Pincast actor.
+export async function handleRadarEntry({ setId, geofenceExternalId, actor, arrivedAt, radarEventId }) {
+  const cardKey = String(geofenceExternalId || '').trim()
+  if (!cardKey) return { ok: false, reason: 'missing_card_key' }
+
+  const collect = await pincast.postCollect(
+    setId,
+    {
+      card: cardKey,
+      actor,
+      at: arrivedAt,
+    },
+    { idempotencyKey: `radar-${radarEventId}` },
+  )
+
+  return { ok: true, card: cardKey, first: collect.first, count: collect.count }
+}
+```
+
+You don't need to send raw phone GPS coordinates to Pincast. Each card in your set already carries the place's fixed `lat` and `lng` when you register it with `PUT /sets/{set}`.
+
+## Pattern 2: Mapbox map and directions with your server check
+
+Mapbox draws the map, pins and walking route on the phone, while your server owns arrival verification and holds `PINCAST_KEY`:
+
+1. Render stops from your set JSON on a Mapbox map in the browser or mobile app.
+2. When a person taps Check in near a pin, send the stop's `cardKey` and the phone's current fix to your own API route (never call `api.pincast.fm` with a secret or restricted key from client code).
+3. Your server verifies the distance to the stop's coordinates (plus any rate limit or accuracy check you want) and sends `POST /v1/sets/{set}/collects` with `X-Pincast-Key`.
+4. Your app fetches the person's updated collection through your server (`GET /v1/sets/{set}/collects`) and renders the cards with `@pincast/placecard-kit` ([Show the kit's card table](/guides/card-table)).
+
+## Pattern 3: your own server check (GPS, QR or code)
+
+Many apps need no third-party location service at all:
+
+- **Server-side distance check:** compute haversine distance on your server against your stop coordinates. See [Build a park trail or nature find app](/guides/park-trail-app) and [pincast-park-trail-example](https://github.com/pincastFM/pincast-park-trail-example).
+- **No location permission at all:** verify a guide's rotating QR stamp or a printed plaque code on your server. See [Add check-in stamps to a walking tour](/guides/walking-tour-stamps), [pincast-tour-stamps-example](https://github.com/pincastFM/pincast-tour-stamps-example) and [pincast-mural-walk-example](https://github.com/pincastFM/pincast-mural-walk-example).
+
+## Verify a live collect with curl
+
+Once your server decides a person arrived, the underlying call to Pincast is one authenticated POST from your server:
+
+```json
+{
+  "card": "stop:lighthouse",
+  "actor": { "id": "test_demo", "source": "anonymous" },
+  "at": "2026-12-21T16:30:00Z"
+}
+```
+
+Send that body to `POST https://api.pincast.fm/v1/sets/{set}/collects` with `X-Pincast-Key: $PINCAST_KEY` and an `Idempotency-Key` header, or use `pincast.postCollect(...)` from [`@pincast/api`](/guides/typed-package) so retries and error codes are handled for you.

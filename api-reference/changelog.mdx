@@ -51,7 +51,7 @@ Later that day, the address `https://api.pincast.fm/v1` and the `X-Pincast-Key` 
 The motion answer on the walker's account: a walker signed in on id.pincast.fm answers iOS's motion question once for every app and every phone. Nothing changes until your app turns it on.
 
 - `ttMotionAccount(url)` is a `memory` for `ttPrint` that keeps the answer on the walker's Pincast account as well as on the site. Turn it on with `ttPrint({ memory: ttMotionAccount('/api/me/motion') })`.
-- Your app serves that one same-origin `url`. `GET` answers 200 `{ motion, at }` (`'yes'` or `'no'`, and the time it was given in ms), or 204 when nothing is kept or no one is signed in. `PUT` takes `{ motion, at }`, and `DELETE` forgets it.
+- Your app serves that one same-origin `url`. `GET` answers 200 `{ motion, at }` (`'yes'` or `'no'`, and the time it was given in ms), or 204 when the walker is signed in and nothing is kept. When no one is signed in, answer 401: any answer but 200 and 204 leaves the site's answer and sends nothing. `PUT` takes `{ motion, at }`, and `DELETE` forgets it.
 - The page reads the account once, however many cards mount, and waits about 1.2 s for it. The newer answer wins both ways, so an answer given before signing in goes up to the account.
 - A "no" counts for 30 days from when it was given (`TT_MOTION_NO_DAYS`), and then the next tap asks again. A "yes" keeps. A timeout, a network failure or a refusal (401, 403) leaves the site's answer, and nothing on the card changes.
 - `clear()` forgets the answer on the site and the account. `ttMotionMemory` stays the default, and a "no" kept there alone does not run out.

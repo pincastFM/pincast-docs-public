@@ -1,0 +1,119 @@
+---
+title: "Add check-in stamps to a walking tour"
+sidebarTitle: "Walking tour check-in stamps"
+description: "Award collectible cards at walking tour stops using short-lived guide QR stamps or fixed plaque codes, without asking for phone location."
+---
+
+Walking tours don't need GPS to verify that a visitor reached a stop. Two patterns work reliably indoors, under tall buildings and with zero location permission prompts: a guide holds up a short-lived QR stamp on their phone, or a visitor scans a QR code or types a short code printed on a plaque at the stop.
+
+Your app checks the stamp or plaque code on its server, then calls Pincast to record the collectible card. Building on Pincast is free: keys, the card kit, sign-in, test apps and a listing cost nothing.
+
+## Two working examples to clone or copy
+
+Both MIT-licensed examples run locally with Node 20.12 or later, with no key needed to test the check flow:
+
+- [Tour stamps](https://github.com/pincastFM/pincast-tour-stamps-example): a guide opens a staff screen and shows a QR code at each stop. Everyone in the group who scans it within 10 minutes collects that stop's card.
+- [Mural walk](https://github.com/pincastFM/pincast-mural-walk-example): each mural carries a plaque code and QR link. Visitors enter or scan the code, and the server checks it without ever asking for the phone's location.
+
+See [Example apps](/examples) for local run steps. To start a fresh project with a 7-day test app instead, run `npx @pincast/cli init` (or `npm create pincast`). It creates a test app with no account and writes `PINCAST_KEY` to `.env` without printing it. Never open `.env`: your server reads `PINCAST_KEY` from the environment, and the `pincast` command reads `.env` itself.
+
+```sh
+npx @pincast/cli init harbor-tour-stamps
+cd harbor-tour-stamps
+```
+
+## Register the tour's card set
+
+Define one set for the tour with one card per stop (and an optional `experience` card for the tour itself). Give each card a `url` pointing back to that stop's page on your site so visitors tapping the card in Placecard return straight to your tour.
+
+```json data/tour-set.json
+{
+  "name": "Harbor Architecture Walk",
+  "meta": { "city": "Boston", "listed": false },
+  "cards": [
+    {
+      "key": "tour:harbor-walk",
+      "type": "experience",
+      "title": "Harbor Architecture Walk",
+      "subtitle": "90-minute guided tour"
+    },
+    {
+      "key": "stop:custom-house",
+      "type": "stamp",
+      "parent": "tour:harbor-walk",
+      "title": "Custom House Tower",
+      "subtitle": "Stop 1",
+      "fact": "Boston's first skyscraper when the tower opened in 1915",
+      "url": "https://tour.example.org/stops/custom-house"
+    },
+    {
+      "key": "stop:long-wharf",
+      "type": "stamp",
+      "parent": "tour:harbor-walk",
+      "title": "Long Wharf",
+      "subtitle": "Stop 2",
+      "fact": "Stretched half a mile into the harbor in 1711",
+      "url": "https://tour.example.org/stops/long-wharf"
+    }
+  ]
+}
+```
+
+Register the set from your terminal:
+
+```sh
+npx @pincast/cli sets put data/tour-set.json --set harbor-architecture-walk
+```
+
+## Pattern A: short-lived guide QR stamps
+
+For guided tours, the guide's screen asks your server for a signed token tied to one stop and an expiry window (such as 10 minutes), then renders that URL as a QR code. When visitors scan the QR code, your server verifies the HMAC signature and expiry before calling Pincast.
+
+```js server/stamp.js
+import { createHmac, timingSafeEqual } from 'node:crypto'
+import { Pincast } from '@pincast/api'
+
+const pincast = new Pincast() // reads PINCAST_KEY from the environment
+const STAMP_SECRET = process.env.STAMP_SECRET
+const WINDOW_MS = 10 * 60 * 1000
+
+export function issueGuideStamp(stopKey, nowMs = Date.now()) {
+  const exp = nowMs + WINDOW_MS
+  const payload = `${stopKey}.${exp}`
+  const sig = createHmac('sha256', STAMP_SECRET).update(payload).digest('base64url')
+  return `${payload}.${sig}`
+}
+
+export async function redeemGuideStamp({ token, actor, nowMs = Date.now() }) {
+  const [stopKey, expRaw, sig] = String(token || '').split('.')
+  const exp = Number(expRaw)
+  if (!stopKey || !Number.isFinite(exp) || !sig || nowMs > exp) {
+    return { ok: false, reason: 'expired_or_invalid' }
+  }
+  const expected = createHmac('sha256', STAMP_SECRET).update(`${stopKey}.${exp}`).digest('base64url')
+  const a = Buffer.from(sig)
+  const b = Buffer.from(expected)
+  if (a.length !== b.length || !timingSafeEqual(a, b)) {
+    return { ok: false, reason: 'bad_signature' }
+  }
+
+  const collect = await pincast.postCollect('harbor-architecture-walk', {
+    card: stopKey,
+    actor,
+    at: new Date(nowMs).toISOString(),
+  })
+  return { ok: true, card: stopKey, first: collect.first }
+}
+```
+
+Pincast never checks the stamp itself. Your server decides whether a stamp is valid, and only then records the collect with `X-Pincast-Key`.
+
+## Pattern B: self-guided plaque codes
+
+For self-guided walks, print a short code or QR link on a sign, window sticker or printed brochure at each stop. Look up the submitted code on your server, map it to the stop's card `key`, and call `pincast.postCollect`. Rotating a leaked code only changes your server's lookup table; the card `key` in Pincast stays the same, and everyone who already collected it keeps their card.
+
+## Show the passport and keep cards across tours
+
+- **In your app:** call `GET /sets/harbor-architecture-walk/collects` from your server and pass the held cards to `@pincast/placecard-kit` ([Show the kit's card table](/guides/card-table)). Each app reads only its own sets.
+- **Across apps:** if a visitor signs in through `id.pincast.fm` ([Sign a person in](/guides/sign-in)) and claims their guest stamps, those tour stamps sit inside their single Pincast account and show alongside every other card they've collected in Placecard.
+- **Offline resilience:** if a tour route passes through poor reception, wrap `postCollect` with `ResendQueue` from `@pincast/api/resend-queue` ([The typed package](/guides/typed-package)) so check-ins retry safely with the same `Idempotency-Key` and `at` timestamp.

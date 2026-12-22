@@ -31,7 +31,13 @@
     }
   },
   "blocks": [
-    { "page": "api-reference/errors.mdx", "n": 0, "first": "curl https://api.pincast.fm/v1/sets/central-park-trees", "mark": "runs", "expect": 401 },
+    {
+      "page": "api-reference/errors.mdx",
+      "n": 0,
+      "first": "curl https://api.pincast.fm/v1/sets/central-park-trees",
+      "mark": "runs",
+      "expect": 401
+    },
     {
       "page": "api-reference/errors.mdx",
       "n": 1,
@@ -39,12 +45,51 @@
       "mark": "response",
       "schema": "Error"
     },
-    { "page": "api-reference/introduction.mdx", "n": 0, "first": "curl https://api.pincast.fm/v1/sets/central-park-trees \\", "mark": "runs" },
-    { "page": "examples.mdx", "n": 0, "first": "git clone https://github.com/pincastFM/pincast-park-trail-ex", "mark": "skipped", "reason": "Clones an example repository onto the reader's machine, then starts a dev server, which doesn't exit. The example's own tests cover it", "syntax": true },
-    { "page": "guides/agents.mdx", "n": 0, "first": "## Pincast Placecard API", "mark": "skipped", "reason": "An AGENTS.md section for the reader's own repository: rules in prose, nothing to run" },
-    { "page": "guides/agents.mdx", "n": 1, "first": "npx skills add pincastFM/pincast-skills", "mark": "skipped", "reason": "Changes the reader's machine: installs the skill into the agent's skills folder. The adoption lane ran it from a clean home folder on 12-10", "syntax": true },
-    { "page": "guides/agents.mdx", "n": 2, "first": "claude plugin marketplace add pincastFM/pincast-skills", "mark": "skipped", "reason": "Changes Claude Code's own settings. The adoption lane ran it from a clean home folder on 12-10", "syntax": true },
-    { "page": "guides/card-table.mdx", "n": 0, "first": "npm init -y", "mark": "skipped", "reason": "The folder holds create-pincast's template packages, which include these: the kit 1.6.0, vue 3, vite 5 and @vitejs/plugin-vue 5", "syntax": true },
+    {
+      "page": "api-reference/introduction.mdx",
+      "n": 0,
+      "first": "curl https://api.pincast.fm/v1/sets/central-park-trees \\",
+      "mark": "runs"
+    },
+    {
+      "page": "examples.mdx",
+      "n": 0,
+      "first": "git clone https://github.com/pincastFM/pincast-park-trail-ex",
+      "mark": "skipped",
+      "reason": "Clones an example repository onto the reader's machine, then starts a dev server, which doesn't exit. The example's own tests cover it",
+      "syntax": true
+    },
+    {
+      "page": "guides/agents.mdx",
+      "n": 0,
+      "first": "## Pincast Placecard API",
+      "mark": "skipped",
+      "reason": "An AGENTS.md section for the reader's own repository: rules in prose, nothing to run"
+    },
+    {
+      "page": "guides/agents.mdx",
+      "n": 1,
+      "first": "npx skills add pincastFM/pincast-skills",
+      "mark": "skipped",
+      "reason": "Changes the reader's machine: installs the skill into the agent's skills folder. The adoption lane ran it from a clean home folder on 12-10",
+      "syntax": true
+    },
+    {
+      "page": "guides/agents.mdx",
+      "n": 2,
+      "first": "claude plugin marketplace add pincastFM/pincast-skills",
+      "mark": "skipped",
+      "reason": "Changes Claude Code's own settings. The adoption lane ran it from a clean home folder on 12-10",
+      "syntax": true
+    },
+    {
+      "page": "guides/card-table.mdx",
+      "n": 0,
+      "first": "npm init -y",
+      "mark": "skipped",
+      "reason": "The folder holds create-pincast's template packages, which include these: the kit 1.6.0, vue 3, vite 5 and @vitejs/plugin-vue 5",
+      "syntax": true
+    },
     {
       "page": "guides/card-table.mdx",
       "n": 1,
@@ -82,13 +127,52 @@
       "first": "import { existsSync } from 'node:fs'",
       "mark": "runs"
     },
-    { "page": "guides/card-table.mdx", "n": 7, "first": "<!doctype html>", "mark": "runs" },
-    { "page": "guides/card-table.mdx", "n": 8, "first": "node_modules", "mark": "skipped", "reason": "The contents of .gitignore: nothing to run" },
-    { "page": "guides/card-table.mdx", "n": 9, "first": "npx vite", "mark": "skipped", "reason": "Starts a dev server, which doesn't exit. Block 13 builds the same files" },
-    { "page": "guides/card-table.mdx", "n": 10, "first": "PINCAST_KEY=pck_your-app_your-secret", "mark": "skipped", "reason": "Placeholder values: the runner writes .env with the test key in their place" },
-    { "page": "guides/card-table.mdx", "n": 11, "first": "set -a; . ./.env; set +a", "mark": "runs" },
-    { "page": "guides/card-table.mdx", "n": 12, "first": "curl -X POST \"$PINCAST_API/sets/old-town-lanterns/collects\" ", "mark": "runs" },
-    { "page": "guides/card-table.mdx", "n": 13, "first": "npx vite build", "mark": "runs", "seconds": 300 },
+    {
+      "page": "guides/card-table.mdx",
+      "n": 7,
+      "first": "<!doctype html>",
+      "mark": "runs"
+    },
+    {
+      "page": "guides/card-table.mdx",
+      "n": 8,
+      "first": "node_modules",
+      "mark": "skipped",
+      "reason": "The contents of .gitignore: nothing to run"
+    },
+    {
+      "page": "guides/card-table.mdx",
+      "n": 9,
+      "first": "npx vite",
+      "mark": "skipped",
+      "reason": "Starts a dev server, which doesn't exit. Block 13 builds the same files"
+    },
+    {
+      "page": "guides/card-table.mdx",
+      "n": 10,
+      "first": "PINCAST_KEY=pck_your-app_your-secret",
+      "mark": "skipped",
+      "reason": "Placeholder values: the runner writes .env with the test key in their place"
+    },
+    {
+      "page": "guides/card-table.mdx",
+      "n": 11,
+      "first": "set -a; . ./.env; set +a",
+      "mark": "runs"
+    },
+    {
+      "page": "guides/card-table.mdx",
+      "n": 12,
+      "first": "curl -X POST \"$PINCAST_API/sets/old-town-lanterns/collects\" ",
+      "mark": "runs"
+    },
+    {
+      "page": "guides/card-table.mdx",
+      "n": 13,
+      "first": "npx vite build",
+      "mark": "runs",
+      "seconds": 300
+    },
     {
       "page": "guides/card-table.mdx",
       "n": 14,
@@ -105,12 +189,47 @@
       "reason": "One line to add to that server",
       "syntax": true
     },
-    { "page": "guides/card-table.mdx", "n": 16, "first": "if (await tableRoute(req, res, url, sessionOf(req)?.person))", "mark": "skipped", "reason": "One line inside that server's request handler: it doesn't parse on its own" },
-    { "page": "guides/card-table.mdx", "n": 17, "first": "node server.mjs", "mark": "skipped", "reason": "Starts that server. Needs a sign-in client id and secret from Pincast sign-in, and no test sign-in exists" },
-    { "page": "guides/card-table.mdx", "n": 18, "first": "npm install -D vitest@2 jsdom@25 @electric-sql/pglite@0.5", "mark": "skipped", "reason": "The folder holds create-pincast's template packages, which include vitest 2, jsdom 25 and pglite 0.5", "syntax": true },
-    { "page": "guides/card-table.mdx", "n": 19, "first": "// @vitest-environment jsdom", "mark": "runs" },
-    { "page": "guides/card-table.mdx", "n": 20, "first": "UPDATE_GOLDENS=1 npx vitest run", "mark": "runs", "seconds": 300 },
-    { "page": "guides/directory-and-placecard.mdx", "n": 0, "first": "curl https://api.pincast.fm/v1/apps", "mark": "runs" },
+    {
+      "page": "guides/card-table.mdx",
+      "n": 16,
+      "first": "if (await tableRoute(req, res, url, sessionOf(req)?.person))",
+      "mark": "skipped",
+      "reason": "One line inside that server's request handler: it doesn't parse on its own"
+    },
+    {
+      "page": "guides/card-table.mdx",
+      "n": 17,
+      "first": "node server.mjs",
+      "mark": "skipped",
+      "reason": "Starts that server. Needs a sign-in client id and secret from Pincast sign-in, and no test sign-in exists"
+    },
+    {
+      "page": "guides/card-table.mdx",
+      "n": 18,
+      "first": "npm install -D vitest@2 jsdom@25 @electric-sql/pglite@0.5",
+      "mark": "skipped",
+      "reason": "The folder holds create-pincast's template packages, which include vitest 2, jsdom 25 and pglite 0.5",
+      "syntax": true
+    },
+    {
+      "page": "guides/card-table.mdx",
+      "n": 19,
+      "first": "// @vitest-environment jsdom",
+      "mark": "runs"
+    },
+    {
+      "page": "guides/card-table.mdx",
+      "n": 20,
+      "first": "UPDATE_GOLDENS=1 npx vitest run",
+      "mark": "runs",
+      "seconds": 300
+    },
+    {
+      "page": "guides/directory-and-placecard.mdx",
+      "n": 0,
+      "first": "curl https://api.pincast.fm/v1/apps",
+      "mark": "runs"
+    },
     {
       "page": "guides/directory-and-placecard.mdx",
       "n": 1,
@@ -118,9 +237,53 @@
       "mark": "response",
       "schema": "AppsResponse"
     },
-    { "page": "guides/mcp-server.mdx", "n": 0, "first": "claude mcp add -t http -s user pincast https://mcp.pincast.f", "mark": "skipped", "reason": "Changes Claude Code's own settings. S4-H1 ran it with Claude Code in a throwaway home folder", "syntax": true },
-    { "page": "guides/mcp-server.mdx", "n": 1, "first": "claude mcp add -t http -s user pincast https://mcp.pincast.f", "mark": "skipped", "reason": "Changes Claude Code's own settings. S4-H1 ran it with Claude Code in a throwaway home folder", "syntax": true },
-    { "page": "guides/mcp-server.mdx", "n": 2, "first": "claude plugin marketplace add pincastFM/pincast-skills", "mark": "skipped", "reason": "Changes Claude Code's own settings. The adoption lane ran it from a clean home folder on 12-10", "syntax": true },
+    {
+      "page": "guides/location-services.mdx",
+      "n": 0,
+      "first": "npx @pincast/cli init location-cards-demo",
+      "mark": "skipped",
+      "reason": "Makes a test app through the no-account route, which the samples never call. pincast-cli's own tests cover it",
+      "syntax": true
+    },
+    {
+      "page": "guides/location-services.mdx",
+      "n": 1,
+      "first": "import { Pincast } from '@pincast/api'",
+      "mark": "skipped",
+      "reason": "Server webhook handler module imported by the reader's app router",
+      "syntax": true
+    },
+    {
+      "page": "guides/location-services.mdx",
+      "n": 2,
+      "first": "{",
+      "mark": "response",
+      "schema": "CollectRequest"
+    },
+    {
+      "page": "guides/mcp-server.mdx",
+      "n": 0,
+      "first": "claude mcp add -t http -s user pincast https://mcp.pincast.f",
+      "mark": "skipped",
+      "reason": "Changes Claude Code's own settings. S4-H1 ran it with Claude Code in a throwaway home folder",
+      "syntax": true
+    },
+    {
+      "page": "guides/mcp-server.mdx",
+      "n": 1,
+      "first": "claude mcp add -t http -s user pincast https://mcp.pincast.f",
+      "mark": "skipped",
+      "reason": "Changes Claude Code's own settings. S4-H1 ran it with Claude Code in a throwaway home folder",
+      "syntax": true
+    },
+    {
+      "page": "guides/mcp-server.mdx",
+      "n": 2,
+      "first": "claude plugin marketplace add pincastFM/pincast-skills",
+      "mark": "skipped",
+      "reason": "Changes Claude Code's own settings. The adoption lane ran it from a clean home folder on 12-10",
+      "syntax": true
+    },
     {
       "page": "guides/mcp-server.mdx",
       "n": 3,
@@ -128,15 +291,132 @@
       "mark": "skipped",
       "reason": "A settings file for an MCP client, not an API answer"
     },
-    { "page": "guides/pincast-command.mdx", "n": 0, "first": "npx @pincast/cli init my-app", "mark": "skipped", "reason": "Makes a test app through the no-account route, which the samples never call. create-pincast's and pincast-cli's own tests cover it", "syntax": true },
-    { "page": "guides/pincast-command.mdx", "n": 1, "first": "npm install -g @pincast/cli", "mark": "skipped", "reason": "A global install would change the machine: the runner installs @pincast/cli itself", "syntax": true },
-    { "page": "guides/pincast-command.mdx", "n": 2, "first": "pincast init my-app", "mark": "skipped", "reason": "Makes a test app through the no-account route, which the samples never call. create-pincast's and pincast-cli's own tests cover it", "syntax": true },
-    { "page": "guides/pincast-command.mdx", "n": 3, "first": "pincast sets put data/set.json --set old-town-lanterns", "mark": "runs" },
-    { "page": "guides/pincast-command.mdx", "n": 4, "first": "pincast sets get old-town-lanterns", "mark": "runs" },
-    { "page": "guides/pincast-command.mdx", "n": 5, "first": "pincast collect old-town-lanterns lantern:ferry-steps", "mark": "runs" },
-    { "page": "guides/pincast-command.mdx", "n": 6, "first": "pincast collects old-town-lanterns", "mark": "runs" },
-    { "page": "guides/pincast-command.mdx", "n": 7, "first": "pincast login", "mark": "skipped", "reason": "Needs a person to sign in at id.pincast.fm in a browser, a sign-in client the runner doesn't have. pincast-cli's own tests cover login, apps and logout", "syntax": true },
-    { "page": "guides/pincast-command.mdx", "n": 8, "first": "npx @pincast/cli init my-app --json", "mark": "skipped", "reason": "Makes a test app through the no-account route, which the samples never call. create-pincast's and pincast-cli's own tests cover it", "syntax": true },
+    {
+      "page": "guides/park-trail-app.mdx",
+      "n": 0,
+      "first": "npx @pincast/cli init pine-ridge-trail",
+      "mark": "skipped",
+      "reason": "Makes a test app through the no-account route, which the samples never call. pincast-cli's own tests cover it",
+      "syntax": true
+    },
+    {
+      "page": "guides/park-trail-app.mdx",
+      "n": 1,
+      "first": "{",
+      "mark": "response",
+      "schema": "PutSetRequest"
+    },
+    {
+      "page": "guides/park-trail-app.mdx",
+      "n": 2,
+      "first": "npx @pincast/cli sets put data/trail-set.json --set pine-rid",
+      "mark": "skipped",
+      "reason": "Example set id for this app pattern; kept off the standing test app's set cap. guides/pincast-command.mdx runs sets put live",
+      "syntax": true
+    },
+    {
+      "page": "guides/park-trail-app.mdx",
+      "n": 3,
+      "first": "import { Pincast } from '@pincast/api'",
+      "mark": "skipped",
+      "reason": "Server check-in handler module imported by the reader's app router",
+      "syntax": true
+    },
+    {
+      "page": "guides/partner-location-badges.mdx",
+      "n": 0,
+      "first": "npx @pincast/cli init harbor-passport",
+      "mark": "skipped",
+      "reason": "Makes a test app through the no-account route, which the samples never call. pincast-cli's own tests cover it",
+      "syntax": true
+    },
+    {
+      "page": "guides/partner-location-badges.mdx",
+      "n": 1,
+      "first": "{",
+      "mark": "response",
+      "schema": "PutSetRequest"
+    },
+    {
+      "page": "guides/partner-location-badges.mdx",
+      "n": 2,
+      "first": "npx @pincast/cli sets put data/passport-set.json --set harbo",
+      "mark": "skipped",
+      "reason": "Example set id for this app pattern; kept off the standing test app's set cap. guides/pincast-command.mdx runs sets put live",
+      "syntax": true
+    },
+    {
+      "page": "guides/partner-location-badges.mdx",
+      "n": 3,
+      "first": "import { Pincast } from '@pincast/api'",
+      "mark": "skipped",
+      "reason": "Server partner check-in handler module imported by the reader's app router",
+      "syntax": true
+    },
+    {
+      "page": "guides/pincast-command.mdx",
+      "n": 0,
+      "first": "npx @pincast/cli init my-app",
+      "mark": "skipped",
+      "reason": "Makes a test app through the no-account route, which the samples never call. create-pincast's and pincast-cli's own tests cover it",
+      "syntax": true
+    },
+    {
+      "page": "guides/pincast-command.mdx",
+      "n": 1,
+      "first": "npm install -g @pincast/cli",
+      "mark": "skipped",
+      "reason": "A global install would change the machine: the runner installs @pincast/cli itself",
+      "syntax": true
+    },
+    {
+      "page": "guides/pincast-command.mdx",
+      "n": 2,
+      "first": "pincast init my-app",
+      "mark": "skipped",
+      "reason": "Makes a test app through the no-account route, which the samples never call. create-pincast's and pincast-cli's own tests cover it",
+      "syntax": true
+    },
+    {
+      "page": "guides/pincast-command.mdx",
+      "n": 3,
+      "first": "pincast sets put data/set.json --set old-town-lanterns",
+      "mark": "runs"
+    },
+    {
+      "page": "guides/pincast-command.mdx",
+      "n": 4,
+      "first": "pincast sets get old-town-lanterns",
+      "mark": "runs"
+    },
+    {
+      "page": "guides/pincast-command.mdx",
+      "n": 5,
+      "first": "pincast collect old-town-lanterns lantern:ferry-steps",
+      "mark": "runs"
+    },
+    {
+      "page": "guides/pincast-command.mdx",
+      "n": 6,
+      "first": "pincast collects old-town-lanterns",
+      "mark": "runs"
+    },
+    {
+      "page": "guides/pincast-command.mdx",
+      "n": 7,
+      "first": "pincast login",
+      "mark": "skipped",
+      "reason": "Needs a person to sign in at id.pincast.fm in a browser, a sign-in client the runner doesn't have. pincast-cli's own tests cover login, apps and logout",
+      "syntax": true
+    },
+    {
+      "page": "guides/pincast-command.mdx",
+      "n": 8,
+      "first": "npx @pincast/cli init my-app --json",
+      "mark": "skipped",
+      "reason": "Makes a test app through the no-account route, which the samples never call. create-pincast's and pincast-cli's own tests cover it",
+      "syntax": true
+    },
     {
       "page": "guides/pincast-command.mdx",
       "n": 9,
@@ -144,7 +424,43 @@
       "mark": "skipped",
       "reason": "The command's own answer, not an API answer. pincast-cli's init test checks every field"
     },
-    { "page": "guides/sets-and-cards.mdx", "n": 0, "first": "curl -X PUT https://api.pincast.fm/v1/sets/central-park-tree", "mark": "runs" },
+    {
+      "page": "guides/scavenger-hunt.mdx",
+      "n": 0,
+      "first": "npx @pincast/cli init city-hunt",
+      "mark": "skipped",
+      "reason": "Makes a test app through the no-account route, which the samples never call. pincast-cli's own tests cover it",
+      "syntax": true
+    },
+    {
+      "page": "guides/scavenger-hunt.mdx",
+      "n": 1,
+      "first": "{",
+      "mark": "response",
+      "schema": "PutSetRequest"
+    },
+    {
+      "page": "guides/scavenger-hunt.mdx",
+      "n": 2,
+      "first": "npx @pincast/cli sets put data/hunt-set.json --set downtown-",
+      "mark": "skipped",
+      "reason": "Example set id for this app pattern; kept off the standing test app's set cap. guides/pincast-command.mdx runs sets put live",
+      "syntax": true
+    },
+    {
+      "page": "guides/scavenger-hunt.mdx",
+      "n": 3,
+      "first": "import { Pincast, testActor } from '@pincast/api'",
+      "mark": "skipped",
+      "reason": "Server clue check handler module imported by the reader's app router",
+      "syntax": true
+    },
+    {
+      "page": "guides/sets-and-cards.mdx",
+      "n": 0,
+      "first": "curl -X PUT https://api.pincast.fm/v1/sets/central-park-tree",
+      "mark": "runs"
+    },
     {
       "page": "guides/sets-and-cards.mdx",
       "n": 1,
@@ -166,7 +482,12 @@
       "mark": "response",
       "schema": "PutSetResponse"
     },
-    { "page": "guides/sets-and-cards.mdx", "n": 4, "first": "// put-set.mjs", "mark": "runs" },
+    {
+      "page": "guides/sets-and-cards.mdx",
+      "n": 4,
+      "first": "// put-set.mjs",
+      "mark": "runs"
+    },
     {
       "page": "guides/sets-and-cards.mdx",
       "n": 5,
@@ -213,8 +534,20 @@
       "reason": "Part of the sign-in flow. Needs a sign-in client id and secret from Pincast sign-in, and no test sign-in exists",
       "syntax": true
     },
-    { "page": "guides/signed-in-collect.mdx", "n": 0, "first": "mkdir -p lantern-walk/data", "mark": "runs", "cwd": "lantern-walk" },
-    { "page": "guides/signed-in-collect.mdx", "n": 1, "first": "PINCAST_KEY=pck_your-app_your-secret", "mark": "skipped", "reason": "Placeholder values: the runner writes .env with the test key in their place" },
+    {
+      "page": "guides/signed-in-collect.mdx",
+      "n": 0,
+      "first": "mkdir -p lantern-walk/data",
+      "mark": "runs",
+      "cwd": "lantern-walk"
+    },
+    {
+      "page": "guides/signed-in-collect.mdx",
+      "n": 1,
+      "first": "PINCAST_KEY=pck_your-app_your-secret",
+      "mark": "skipped",
+      "reason": "Placeholder values: the runner writes .env with the test key in their place"
+    },
     {
       "page": "guides/signed-in-collect.mdx",
       "n": 2,
@@ -222,7 +555,12 @@
       "mark": "runs",
       "schema": "PutSetRequest"
     },
-    { "page": "guides/signed-in-collect.mdx", "n": 3, "first": "set -a; . ./.env; set +a", "mark": "runs" },
+    {
+      "page": "guides/signed-in-collect.mdx",
+      "n": 3,
+      "first": "set -a; . ./.env; set +a",
+      "mark": "runs"
+    },
     {
       "page": "guides/signed-in-collect.mdx",
       "n": 4,
@@ -238,8 +576,21 @@
       "reason": "A server. Needs a sign-in client id and secret from Pincast sign-in, and no test sign-in exists",
       "syntax": true
     },
-    { "page": "guides/signed-in-collect.mdx", "n": 6, "first": "node server.mjs", "mark": "skipped", "reason": "Starts that server. Needs a sign-in client id and secret from Pincast sign-in, and no test sign-in exists" },
-    { "page": "guides/typed-package.mdx", "n": 0, "first": "npm install @pincast/api", "mark": "skipped", "reason": "The runner installs @pincast/api into every folder before a page's blocks run", "syntax": true },
+    {
+      "page": "guides/signed-in-collect.mdx",
+      "n": 6,
+      "first": "node server.mjs",
+      "mark": "skipped",
+      "reason": "Starts that server. Needs a sign-in client id and secret from Pincast sign-in, and no test sign-in exists"
+    },
+    {
+      "page": "guides/typed-package.mdx",
+      "n": 0,
+      "first": "npm install @pincast/api",
+      "mark": "skipped",
+      "reason": "The runner installs @pincast/api into every folder before a page's blocks run",
+      "syntax": true
+    },
     {
       "page": "guides/typed-package.mdx",
       "n": 1,
@@ -260,14 +611,24 @@
       "first": "await pincast.putSet('central-park-trees', {",
       "mark": "runs"
     },
-    { "page": "guides/typed-package.mdx", "n": 4, "first": "const set = await pincast.getSet('central-park-trees')", "mark": "runs" },
+    {
+      "page": "guides/typed-package.mdx",
+      "n": 4,
+      "first": "const set = await pincast.getSet('central-park-trees')",
+      "mark": "runs"
+    },
     {
       "page": "guides/typed-package.mdx",
       "n": 5,
       "first": "await pincast.postCollect('central-park-trees', {",
       "mark": "runs"
     },
-    { "page": "guides/typed-package.mdx", "n": 6, "first": "const held = await pincast.getCollects('central-park-trees',", "mark": "runs" },
+    {
+      "page": "guides/typed-package.mdx",
+      "n": 6,
+      "first": "const held = await pincast.getCollects('central-park-trees',",
+      "mark": "runs"
+    },
     {
       "page": "guides/typed-package.mdx",
       "n": 7,
@@ -292,7 +653,12 @@
       "first": "import { PincastError } from '@pincast/api'",
       "mark": "runs"
     },
-    { "page": "guides/typed-package.mdx", "n": 11, "first": "const idempotencyKey = crypto.randomUUID()", "mark": "runs" },
+    {
+      "page": "guides/typed-package.mdx",
+      "n": 11,
+      "first": "const idempotencyKey = crypto.randomUUID()",
+      "mark": "runs"
+    },
     {
       "page": "guides/typed-package.mdx",
       "n": 12,
@@ -311,7 +677,45 @@
       "first": "import { ResendQueue } from '@pincast/api/resend-queue'",
       "mark": "runs"
     },
-    { "page": "guides/webhooks.mdx", "n": 0, "first": "npm install standardwebhooks", "mark": "skipped", "reason": "Changes the reader's project by installing standardwebhooks, which is not bundled in the sample runner", "syntax": true },
+    {
+      "page": "guides/walking-tour-stamps.mdx",
+      "n": 0,
+      "first": "npx @pincast/cli init harbor-tour-stamps",
+      "mark": "skipped",
+      "reason": "Makes a test app through the no-account route, which the samples never call. pincast-cli's own tests cover it",
+      "syntax": true
+    },
+    {
+      "page": "guides/walking-tour-stamps.mdx",
+      "n": 1,
+      "first": "{",
+      "mark": "response",
+      "schema": "PutSetRequest"
+    },
+    {
+      "page": "guides/walking-tour-stamps.mdx",
+      "n": 2,
+      "first": "npx @pincast/cli sets put data/tour-set.json --set harbor-ar",
+      "mark": "skipped",
+      "reason": "Example set id for this app pattern; kept off the standing test app's set cap. guides/pincast-command.mdx runs sets put live",
+      "syntax": true
+    },
+    {
+      "page": "guides/walking-tour-stamps.mdx",
+      "n": 3,
+      "first": "import { createHmac, timingSafeEqual } from 'node:crypto'",
+      "mark": "skipped",
+      "reason": "Server guide stamp handler module imported by the reader's app router",
+      "syntax": true
+    },
+    {
+      "page": "guides/webhooks.mdx",
+      "n": 0,
+      "first": "npm install standardwebhooks",
+      "mark": "skipped",
+      "reason": "Changes the reader's project by installing standardwebhooks, which is not bundled in the sample runner",
+      "syntax": true
+    },
     {
       "page": "guides/webhooks.mdx",
       "n": 1,
@@ -320,8 +724,22 @@
       "reason": "Starts an HTTP webhook receiver server, which doesn't exit, and imports standardwebhooks",
       "syntax": true
     },
-    { "page": "guides/webhooks.mdx", "n": 2, "first": "PINCAST_WEBHOOK_SECRET=whsec_ZXhhbXBsZS13ZWJob29rLXNlY3JldC1", "mark": "skipped", "reason": "Starts the webhook receiver server from block 1, which doesn't exit", "syntax": true },
-    { "page": "guides/webhooks.mdx", "n": 3, "first": "PINCAST_WEBHOOK_SECRET=whsec_ZXhhbXBsZS13ZWJob29rLXNlY3JldC1", "mark": "skipped", "reason": "Posts a signed local webhook to the listening server on localhost:3000 from block 2", "syntax": true },
+    {
+      "page": "guides/webhooks.mdx",
+      "n": 2,
+      "first": "PINCAST_WEBHOOK_SECRET=whsec_ZXhhbXBsZS13ZWJob29rLXNlY3JldC1",
+      "mark": "skipped",
+      "reason": "Starts the webhook receiver server from block 1, which doesn't exit",
+      "syntax": true
+    },
+    {
+      "page": "guides/webhooks.mdx",
+      "n": 3,
+      "first": "PINCAST_WEBHOOK_SECRET=whsec_ZXhhbXBsZS13ZWJob29rLXNlY3JldC1",
+      "mark": "skipped",
+      "reason": "Posts a signed local webhook to the listening server on localhost:3000 from block 2",
+      "syntax": true
+    },
     {
       "page": "guides/webhooks.mdx",
       "n": 4,
@@ -357,23 +775,96 @@
       "mark": "response",
       "schema": "WebhookTestEvent"
     },
-    { "page": "quickstart.mdx", "n": 0, "first": "npm create pincast my-app", "mark": "skipped", "reason": "Makes a test app through the no-account route, which the samples never call. create-pincast's and pincast-cli's own tests cover it. The runner starts from the template it copies, with the test key in .env", "syntax": true },
-    { "page": "quickstart.mdx", "n": 1, "first": "Your app is ready in my-app, with the test app test-k3f7x2m4", "mark": "skipped", "reason": "What npm create pincast prints. create-pincast's tests check it" },
-    { "page": "quickstart.mdx", "n": 2, "first": "cd my-app", "mark": "skipped", "reason": "Starts a dev server, which doesn't exit" },
-    { "page": "quickstart.mdx", "n": 3, "first": "Set old-town-lanterns isn't registered for this app yet. Sen", "mark": "skipped", "reason": "A message the app shows, not code" },
-    { "page": "quickstart.mdx", "n": 4, "first": "cd my-app", "mark": "skipped", "reason": "The same two calls as block 10, then a dev server, which doesn't exit", "syntax": true },
-    { "page": "quickstart.mdx", "n": 5, "first": "npm install @pincast/api", "mark": "skipped", "reason": "The runner installs @pincast/api into every folder before a page's blocks run", "syntax": true },
+    {
+      "page": "quickstart.mdx",
+      "n": 0,
+      "first": "npm create pincast my-app",
+      "mark": "skipped",
+      "reason": "Makes a test app through the no-account route, which the samples never call. create-pincast's and pincast-cli's own tests cover it. The runner starts from the template it copies, with the test key in .env",
+      "syntax": true
+    },
+    {
+      "page": "quickstart.mdx",
+      "n": 1,
+      "first": "Your app is ready in my-app, with the test app test-k3f7x2m4",
+      "mark": "skipped",
+      "reason": "What npm create pincast prints. create-pincast's tests check it"
+    },
+    {
+      "page": "quickstart.mdx",
+      "n": 2,
+      "first": "cd my-app",
+      "mark": "skipped",
+      "reason": "Starts a dev server, which doesn't exit"
+    },
+    {
+      "page": "quickstart.mdx",
+      "n": 3,
+      "first": "Set old-town-lanterns isn't registered for this app yet. Sen",
+      "mark": "skipped",
+      "reason": "A message the app shows, not code"
+    },
+    {
+      "page": "quickstart.mdx",
+      "n": 4,
+      "first": "cd my-app",
+      "mark": "skipped",
+      "reason": "The same two calls as block 10, then a dev server, which doesn't exit",
+      "syntax": true
+    },
+    {
+      "page": "quickstart.mdx",
+      "n": 5,
+      "first": "npm install @pincast/api",
+      "mark": "skipped",
+      "reason": "The runner installs @pincast/api into every folder before a page's blocks run",
+      "syntax": true
+    },
     {
       "page": "quickstart.mdx",
       "n": 6,
       "first": "import { readFileSync } from 'node:fs'",
       "mark": "runs"
     },
-    { "page": "quickstart.mdx", "n": 7, "first": "set -a; . ./.env; set +a", "mark": "runs" },
-    { "page": "quickstart.mdx", "n": 8, "first": "set -a; . ./.env; set +a", "mark": "skipped", "reason": "Starts a dev server, which doesn't exit" },
-    { "page": "quickstart.mdx", "n": 9, "first": "UPDATE_GOLDENS=1 npm test", "mark": "runs", "seconds": 300 },
-    { "page": "quickstart.mdx", "n": 10, "first": "set -a; . ./.env; set +a", "mark": "skipped", "reason": "Sends a guest id with a live key. A test key writes only for test people, so test mode answers 403 test_person_required. Blocks 6 and 7 send the same set and a test collect with the test key", "syntax": true },
-    { "page": "skill.md", "n": 0, "first": "curl -X PUT https://api.pincast.fm/v1/sets/central-park-tree", "mark": "runs" },
-    { "page": "skill.md", "n": 1, "first": "curl -X POST https://api.pincast.fm/v1/sets/central-park-tre", "mark": "runs" }
+    {
+      "page": "quickstart.mdx",
+      "n": 7,
+      "first": "set -a; . ./.env; set +a",
+      "mark": "runs"
+    },
+    {
+      "page": "quickstart.mdx",
+      "n": 8,
+      "first": "set -a; . ./.env; set +a",
+      "mark": "skipped",
+      "reason": "Starts a dev server, which doesn't exit"
+    },
+    {
+      "page": "quickstart.mdx",
+      "n": 9,
+      "first": "UPDATE_GOLDENS=1 npm test",
+      "mark": "runs",
+      "seconds": 300
+    },
+    {
+      "page": "quickstart.mdx",
+      "n": 10,
+      "first": "set -a; . ./.env; set +a",
+      "mark": "skipped",
+      "reason": "Sends a guest id with a live key. A test key writes only for test people, so test mode answers 403 test_person_required. Blocks 6 and 7 send the same set and a test collect with the test key",
+      "syntax": true
+    },
+    {
+      "page": "skill.md",
+      "n": 0,
+      "first": "curl -X PUT https://api.pincast.fm/v1/sets/central-park-tree",
+      "mark": "runs"
+    },
+    {
+      "page": "skill.md",
+      "n": 1,
+      "first": "curl -X POST https://api.pincast.fm/v1/sets/central-park-tre",
+      "mark": "runs"
+    }
   ]
 }

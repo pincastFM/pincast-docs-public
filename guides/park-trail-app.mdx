@@ -1,0 +1,114 @@
+---
+title: "Build a park trail or nature find app"
+sidebarTitle: "Park trail and nature finds"
+description: "Check phone distance on your server and award collectible cards for trail stops, trees or nature sightings with Pincast."
+---
+
+A park trail or nature app checks that a visitor is near a stop or specimen, then awards a collectible card. Pincast never checks coordinates or runs geofences: your server runs the distance check, calls Pincast to store the collect, and `@pincast/placecard-kit` renders the visitor's collection.
+
+Building on Pincast is free: keys, the card kit, sign-in, test apps and a listing cost nothing.
+
+## Start from the park trail example or a fresh app
+
+Clone [pincast-park-trail-example](https://github.com/pincastFM/pincast-park-trail-example) to see a complete 8-stop trail app that checks whether the phone is within 60 meters of each stop on the server (see [Example apps](/examples)), or start a new project with a 7-day test app and no account:
+
+```sh
+npx @pincast/cli init pine-ridge-trail
+cd pine-ridge-trail
+```
+
+`npx @pincast/cli init` (and `npm create pincast`) saves `PINCAST_KEY` in `.env` and never prints it. Don't open `.env`: your server reads `PINCAST_KEY` from the environment, and the `pincast` command reads `.env` itself.
+
+## Model stops, or individual finds under a species card
+
+Two set shapes work well for parks and nature apps:
+
+1. **Fixed trail stops:** one card per overlook, bridge or trailhead, with each card's `lat` and `lng` set to the stop's fixed place.
+2. **Individual finds under a species card:** set `parent` on each specimen card (such as a specific tree or nesting site) to its `species` card. When a visitor collects a tree card, Pincast automatically grants the parent species card too, and `GET /sets/{set}/collects` returns both.
+
+```json data/trail-set.json
+{
+  "name": "Pine Ridge Trail",
+  "meta": { "park": "Pine Ridge", "listed": false },
+  "cards": [
+    {
+      "key": "species:eastern-hemlock",
+      "type": "species",
+      "title": "Eastern Hemlock",
+      "subtitle": "Tsuga canadensis",
+      "fact": "Short flat needles with two white lines underneath",
+      "rarity": "Common"
+    },
+    {
+      "key": "tree:hemlock-ravine-04",
+      "type": "tree",
+      "parent": "species:eastern-hemlock",
+      "title": "Ravine Bridge Hemlock",
+      "subtitle": "North Creek Loop",
+      "lat": 41.4021,
+      "lng": -73.9614
+    }
+  ]
+}
+```
+
+Register or update the set from your terminal:
+
+```sh
+npx @pincast/cli sets put data/trail-set.json --set pine-ridge-trail
+```
+
+## Check distance on your server, then record the collect
+
+When a visitor taps Check in, the page sends their coordinates to your server. Your server computes the distance to the target stop or specimen, rejects coordinates outside your radius (for example 60 m), and only then calls `POST /sets/{set}/collects` with `X-Pincast-Key`.
+
+```js server/check-in.js
+import { Pincast } from '@pincast/api'
+
+const pincast = new Pincast() // reads PINCAST_KEY from the environment
+
+const STOPS = new Map([
+  ['tree:hemlock-ravine-04', { lat: 41.4021, lng: -73.9614, radiusM: 60 }],
+])
+
+function metersBetween(lat1, lng1, lat2, lng2) {
+  const rad = Math.PI / 180
+  const dLat = (lat2 - lat1) * rad
+  const dLng = (lng2 - lng1) * rad
+  const a = Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2
+  return 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+}
+
+export async function checkInAtStop({ cardKey, lat, lng, actor, at }) {
+  const stop = STOPS.get(cardKey)
+  if (!stop) return { ok: false, reason: 'unknown_stop' }
+
+  const distanceM = Math.round(metersBetween(lat, lng, stop.lat, stop.lng))
+  if (distanceM > stop.radiusM) {
+    return { ok: false, reason: 'too_far', distanceM, radiusM: stop.radiusM }
+  }
+
+  // Only the fixed card key and check-in time go to Pincast.
+  const collect = await pincast.postCollect('pine-ridge-trail', {
+    card: cardKey,
+    actor,
+    at: at || new Date().toISOString(),
+  })
+
+  return { ok: true, distanceM, first: collect.first, parent: collect.parent }
+}
+```
+
+Don't store raw phone GPS coordinates longer than your check needs, and note what location data your app handles on your privacy page before asking for review ([Appear in the directory and in Placecard](/guides/directory-and-placecard)).
+
+## Handle spotty trail reception
+
+Cell reception drops in parks and woods. Keep visits responsive in two ways:
+
+- **Idempotent retries:** always capture `at` when the visitor checks in and pass the same `Idempotency-Key` if your server retries the collect. `@pincast/api/resend-queue` queues collects locally and replays them cleanly when connectivity returns ([The typed package](/guides/typed-package)).
+- **Browser-safe public set reads:** if a trail map page only needs to read a public set's metadata from the browser without touching your server, you can use a read-only browser key (`pck_<app id>_bk_...`) bound to your exact web origins for `GET /sets/{set}`. Keep secret and restricted keys strictly on your server.
+
+## Show the field guide
+
+Read a visitor's collected cards on your server with `GET /sets/pine-ridge-trail/collects` and render them in `@pincast/placecard-kit` ([Show the kit's card table](/guides/card-table)). Your app reads only its own sets; once a visitor signs in at `id.pincast.fm` ([Sign a person in](/guides/sign-in)), their park cards stay in their Pincast account and show alongside all of their other cards in Placecard.

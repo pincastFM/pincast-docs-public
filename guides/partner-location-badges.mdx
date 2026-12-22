@@ -1,0 +1,104 @@
+---
+title: "Badges for check-ins at partner locations"
+sidebarTitle: "Partner location badges"
+description: "Run a multi-venue passport or partner check-in program where each stop awards a collectible card, and one Pincast account holds every card a person collects."
+---
+
+A multi-venue passport (a tourism board trail, a neighborhood coffee pass, a museum weekend or a local business district promotion) awards a collectible badge when a visitor checks in at each participating venue. Pincast stores the card set, records each check-in collect, and keeps a visitor's badges in one account across devices and apps.
+
+Building on Pincast is free: keys, the card kit, sign-in, test apps and a listing cost nothing.
+
+## Choose the right app and set ownership model
+
+Before registering sets, be clear about who reads which sets: **each app reads only its own sets.** No key can read another app's sets. One Pincast account (`id.pincast.fm`) holds all of a person's cards across apps, and Placecard shows them all together.
+
+- **One organizer passport app (most tourism and multi-venue passes):** the organizer runs one Pincast app and registers one set whose cards represent the partner venues (for example `venue:harbor-roasters`, `venue:maritime-museum`). Because every partner badge lives in that organizer's set, the organizer's server reads a visitor's full progress across all partner venues in a single `GET /sets/{set}/collects` call.
+- **Multiple independent partner apps:** each organization runs its own Pincast app with its own sets and keys. Visitors still sign in with one Pincast account and see cards from every partner together inside Placecard, while each partner app reads only its own sets.
+
+## 1. Start a test app
+
+Create a project and a 7-day test app with no account using `npx @pincast/cli init` (or `npm create pincast`). It writes `PINCAST_KEY` to `.env` without printing it. Never open `.env`: your server reads `PINCAST_KEY` from the environment, and the `pincast` command reads `.env` on its own.
+
+```sh
+npx @pincast/cli init harbor-passport
+cd harbor-passport
+```
+
+## 2. Register one card per partner venue
+
+In a single-organizer passport, put every participating venue in one set. Use `meta.listed: false` while building or for invite-only campaigns, and set each venue card's `url` to that venue's page inside your passport app.
+
+```json data/passport-set.json
+{
+  "name": "Harbor Summer Passport",
+  "meta": { "season": "2026", "listed": false },
+  "cards": [
+    {
+      "key": "venue:harbor-roasters",
+      "type": "badge",
+      "title": "Harbor Roasters",
+      "subtitle": "Pier 4 Coffee Bar",
+      "fact": "Roasting small-batch beans by the ferry slip since 2018",
+      "url": "https://passport.example.org/venues/harbor-roasters",
+      "lat": 42.3588,
+      "lng": -71.0507
+    },
+    {
+      "key": "venue:book-barge",
+      "type": "badge",
+      "title": "The Book Barge",
+      "subtitle": "North Dock",
+      "fact": "Floating bookshop moored beside the aquarium",
+      "url": "https://passport.example.org/venues/book-barge",
+      "lat": 42.3601,
+      "lng": -71.0493
+    }
+  ]
+}
+```
+
+Push the set from your terminal:
+
+```sh
+npx @pincast/cli sets put data/passport-set.json --set harbor-summer-passport
+```
+
+If a partner leaves the program mid-season, update that venue card with `"status": "retired"`. Retired cards accept no new collects, and visitors who already visited keep their badge.
+
+## 3. Verify check-ins at partner counters
+
+Pincast never checks where a person is or verifies partner staff codes. Your server owns the check-in check and calls `POST /sets/{set}/collects` with `X-Pincast-Key` only after verification passes. Three check-in methods fit partner venues well:
+
+- **Counter QR or rotating PIN:** each venue has a staff page on your site that shows a rotating 4-digit PIN or signed QR code, or staff scan the visitor's session QR.
+- **Plaque code at the register:** a printed table tent or window card with a code your server maps to the venue's card `key`.
+- **Partner server webhook:** if a venue already runs its own ticketing or POS system, that system calls your organizer server, and your server calls Pincast. Never hand your `PINCAST_KEY` out to partner web pages or third-party frontends.
+
+```js server/partner-checkin.js
+import { Pincast } from '@pincast/api'
+
+const pincast = new Pincast() // reads PINCAST_KEY from the environment
+
+// Map your own staff PINs or counter tokens to venue card keys on your server.
+const VENUE_CODES = new Map([
+  ['ROAST-4821', 'venue:harbor-roasters'],
+  ['BARGE-9104', 'venue:book-barge'],
+])
+
+export async function recordPartnerVisit({ venueCode, actor, visitedAt }) {
+  const cardKey = VENUE_CODES.get(String(venueCode || '').trim().toUpperCase())
+  if (!cardKey) return { ok: false, reason: 'invalid_code' }
+
+  const collect = await pincast.postCollect('harbor-summer-passport', {
+    card: cardKey,
+    actor,
+    at: visitedAt || new Date().toISOString(),
+  })
+
+  return { ok: true, venue: cardKey, first: collect.first, count: collect.count }
+}
+```
+
+## 4. Award completion rewards and show the passport
+
+- **Completion triggers:** add an HTTPS webhook endpoint on the [dashboard](https://pincast.fm/developers/dashboard) for `collect.created` ([Webhooks](/guides/webhooks)). When a visitor's held badge count in `GET /sets/harbor-summer-passport/collects` hits your target (such as 5 venues), your server can issue a coupon, notify staff or award a special `foil: true` completion card.
+- **Passport UI:** render the visitor's badges in your app using `@pincast/placecard-kit` ([Show the kit's card table](/guides/card-table)). Visitors can collect as guests right away, then sign in through `id.pincast.fm` ([Sign a person in](/guides/sign-in)) and claim their guest badges so they keep them in their Pincast account and see them in Placecard.

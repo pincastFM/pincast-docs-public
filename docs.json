@@ -59,6 +59,16 @@
       {
         "group": "Guides",
         "pages": [
+          {
+            "group": "Build an app",
+            "pages": [
+              "guides/scavenger-hunt",
+              "guides/walking-tour-stamps",
+              "guides/park-trail-app",
+              "guides/partner-location-badges",
+              "guides/location-services"
+            ]
+          },
           "guides/signed-in-collect",
           "guides/sign-in",
           "guides/sets-and-cards",
@@ -76,7 +86,9 @@
         "pages": [
           "concepts/how-it-fits",
           "concepts/collections",
-          "concepts/test-and-live"
+          "concepts/test-and-live",
+          "concepts/pincast-vs-custom-table",
+          "concepts/pincast-vs-game-backends"
         ]
       },
       {
