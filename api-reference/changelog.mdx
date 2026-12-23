@@ -46,6 +46,18 @@ Later that day, the address `https://api.pincast.fm/v1` and the `X-Pincast-Key` 
 
 `@pincast/placecard-kit`, the card table for a Vue 3 app ([guide](/guides/card-table)). It has three lines on npm: the main line, under the `latest` tag; the 1.13 line, under `kit-1-13`, for apps that stay on 1.13; and the 1.6 line, under `kit-1-6`, for apps that stay on 1.6.
 
+### 1.27.0, 2026-12-23
+
+The card feed, card plays, sources, replies, and the kit's feel on your own face. Each is new or opt-in: a host that uses none of them renders 1.26.0's markup.
+
+- `@pincast/placecard-kit/play` is a new subpath of plain functions, with types, for card plays (a quiz, true or false, a photo question, a challenge), card sources and card feeds. It fetches nothing. `cardPlayPublic` gives the half of a play your page may hold, so the right answer never sits in a card's public data.
+- `vue` gains `TtFeed`, `TtFeedFold`, `TtFeedHead`, `TtComposer`, `TtReaction`, `TtVoice`, `TtPlay` and `useTtDraft`. Your app gives them data and one `request(op, args)` function, and keeps the posts itself. Import `@pincast/placecard-kit/css/feed.css` where you mount them.
+- A card takes `sources`, up to four `{ title, url }` entries. Every kit face draws them on the back, before the credit, under `labels.sources`.
+- `@pincast/placecard-kit/replies` checks a person's reply to a card or to a whole experience: a note with an optional photo and voice recording. It answers with the cleaned fields or an error code.
+- `ttTurn` takes `swipe`, `backSel` and `bodySel`, and its `to()` takes `{ instant: true }`. `ttPrint` takes `face`. With `@pincast/placecard-kit/css/feel.css`, a face your app draws itself can use the kit's turn, press and light.
+- `createNavFollower` skips a point your route repeats, which made it throw before.
+- `TT_CLASSES` gains the new parts' classes. No record changes, no class, token or label is removed, and every golden holds.
+
 ### 1.26.0, 2026-12-20
 
 The motion answer on the walker's account: a walker signed in on id.pincast.fm answers iOS's motion question once for every app and every phone. Nothing changes until your app turns it on.
