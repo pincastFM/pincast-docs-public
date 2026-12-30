@@ -48,6 +48,16 @@ Later that day, the address `https://api.pincast.fm/v1` and the `X-Pincast-Key` 
 
 `@pincast/placecard-kit`, the card table for a Vue 3 app ([guide](/guides/card-table)). It has three lines on npm: the main line, under the `latest` tag; the 1.13 line, under `kit-1-13`, for apps that stay on 1.13; and the 1.6 line, under `kit-1-6`, for apps that stay on 1.6.
 
+### 1.28.0, 2026-12-30
+
+The sign-in ask: one rule and one pop-up that ask a guest to sign in after they win something, the same in every app. It is always optional for the guest. A host that doesn't turn it on renders what 1.27.0 did.
+
+- `@pincast/placecard-kit/signin` is a new subpath of plain functions, with types. `signInDue` says whether this tap brings the ask: after a guest's first win, once more at the fifth, and never again after they close it twice. It signs nobody in and sends nothing.
+- 1 phone in 5 never sees the ask, so you can tell whether asking costs plays. `signInGroup` works out a phone's group from the guest id your app already keeps.
+- `vue` gains `TtSignInAsk`: a sheet with your app's mark, your one sentence, a Sign in button and an X. Your app does the signing in. Import `@pincast/placecard-kit/css/signin.css` where you mount it.
+- In `conformance`, the error for a missing golden also names `npm run goldens`.
+- `TT_CLASSES` gains the new part's classes. No record changes, no class, token or label is removed, and every golden holds.
+
 ### 1.27.0, 2026-12-23
 
 The card feed, card plays, sources, replies, and the kit's feel on your own face. Each is new or opt-in: a host that uses none of them renders 1.26.0's markup.
