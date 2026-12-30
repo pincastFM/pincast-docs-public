@@ -93,7 +93,6 @@
       },
       {
         "group": "API reference",
-        "openapi": "api-reference/openapi.json",
         "pages": [
           "api-reference/introduction",
           "api-reference/errors",
@@ -101,6 +100,7 @@
           "api-reference/changelog",
           {
             "group": "Sets",
+            "openapi": "api-reference/sets.openapi.json",
             "pages": [
               "PUT /sets/{set}",
               "GET /sets/{set}"
@@ -108,6 +108,7 @@
           },
           {
             "group": "Collects",
+            "openapi": "api-reference/collects.openapi.json",
             "pages": [
               "POST /sets/{set}/collects",
               "GET /sets/{set}/collects"
@@ -115,12 +116,14 @@
           },
           {
             "group": "Claims",
+            "openapi": "api-reference/claims.openapi.json",
             "pages": [
               "POST /sets/{set}/claims"
             ]
           },
           {
             "group": "People",
+            "openapi": "api-reference/people.openapi.json",
             "pages": [
               "POST /people",
               "GET /people/{person}/motion",
@@ -130,12 +133,14 @@
           },
           {
             "group": "Apps",
+            "openapi": "api-reference/apps.openapi.json",
             "pages": [
               "GET /apps"
             ]
           },
           {
             "group": "Test apps",
+            "openapi": "api-reference/test-apps.openapi.json",
             "pages": [
               "POST /test-apps"
             ]
