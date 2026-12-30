@@ -58,8 +58,10 @@ jobs:
         # a minute later, and the second scan decides.
         run: |
           scan() {
-            checks/node_modules/.bin/afdocs check https://docs.pincast.fm \
-              --format json --score --sampling deterministic \
+            rm -f afdocs-result.json
+            pages=$(node checks/afdocs-pages.mjs) || return 0
+            checks/node_modules/.bin/afdocs check https://docs.pincast.fm --urls "$pages" \
+              --format json --score \
               --max-concurrency 1 --request-delay 400 --network-context ci \
               > afdocs-result.json || true
           }
