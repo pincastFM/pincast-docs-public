@@ -74,6 +74,7 @@ A 500 means something failed on Placecard's side. Its message is `internal serve
 | `card_not_registered` | 404 | The collect names a card the set doesn't have. Register it, or send the whole card in the collect. |
 | `card_retired` | 409 | The card is retired and takes no more collects. |
 | `actor_signed_in` | 409 | A guest collect came for an id that holds cards in your app as a signed-in person. |
+| `claims_busy` | 503 | The claim waited 5 seconds for something else that held the same rows, and stopped. Nothing of it was kept. Wait the seconds in `Retry-After`, then send the same call again. |
 | `idempotency_key_reused` | 422 | Your app used this `Idempotency-Key` in the last 24 hours for a different request. |
 | `token_invalid` | 400 | The sign-in token isn't one id.pincast.fm signed for your app. Its `fix` names the check that failed. |
 | `token_expired` | 400 | The sign-in token is past its time. Send a fresh one. |

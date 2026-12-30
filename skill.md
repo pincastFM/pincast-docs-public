@@ -14,7 +14,7 @@ Placecard is Pincast's card registry. An app registers its card sets and cards, 
 3. A key is a test key or a live key. A test key reaches only its own test app and writes only for test people, whose ids start `test_`, such as `test_demo`. A live key writes real data. Signed HTTPS webhooks (Standard Webhooks 1.0.0) deliver `collect.created`, `review.approved`, `review.declined`, `person.deleted` and `webhook.test` events to server endpoints added on the dashboard: https://docs.pincast.fm/guides/webhooks. The card table is a public npm package, `@pincast/placecard-kit`, and it draws what your server fetched: https://docs.pincast.fm/guides/card-table.
 4. To get a test key, run `npx @pincast/cli init my-app` or `npm create pincast`, or make one on the dashboard at https://pincast.fm/developers/dashboard. Both commands save the key in `.env` as `PINCAST_KEY` and never print it. A live key comes from taking the app live on the dashboard. Steps: https://docs.pincast.fm/quickstart. Building on Pincast is free: keys, the card kit, sign-in, test apps and a listing cost nothing. A test app made with no account takes made-up people only and ends after 7 days unless someone claims it. Claiming it accepts the Pincast developer terms (https://pincast.fm/developers/terms).
 5. The six calls below take the app key. Check the reference before calling any other path: https://docs.pincast.fm/api-reference/introduction.
-6. No API call deletes anything. Retire a card by sending it with `"status": "retired"`; the people who hold it keep it.
+6. No call deletes a collect or a card. Retire a card by sending it with `"status": "retired"`; the people who hold it keep it.
 
 ## Three tools, by where the code runs
 
@@ -85,4 +85,4 @@ Every error has one body. Branch on `data.code`, never on `message`. `data.field
 
 - Every call that takes a key is safe to send again. On the three writes, send an `Idempotency-Key`: a UUID made once per request and sent unchanged with each retry. The replayed answer comes with `Idempotent-Replayed: true`, and the same key with a different request answers 422 `idempotency_key_reused`.
 - Send `at` with every collect. Without it, each resend is a new time and counts as another collect.
-- Each key takes 600 calls a minute, counted over the last 60 seconds, and the test key that `npx @pincast/cli init` saves takes 60. On 429 `rate_limited`, 429 `quota_exceeded` or 503 `signin_check_unavailable`, wait the seconds in `Retry-After`, then send the same call once. A 500 is safe to send again later.
+- Each key takes 600 calls a minute, counted over the last 60 seconds, and the test key that `npx @pincast/cli init` saves takes 60. On 429 `rate_limited`, 429 `quota_exceeded` or 503 `signin_check_unavailable` or `claims_busy`, wait the seconds in `Retry-After`, then send the same call once. A 500 is safe to send again later.

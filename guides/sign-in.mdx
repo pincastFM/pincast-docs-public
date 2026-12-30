@@ -209,5 +209,6 @@ Placecard reads only the token's issuer, subject, audience and times, and keeps 
 | `token_invalid` | 400 | Send the `id_token`, unchanged. The answer's `data.fix` names the check that failed. |
 | `signin_check_unavailable` | 503 | Wait the seconds in `Retry-After`, then send the same call again. |
 | `person_not_signed_in` | 403 | A collect or claim came before the link. Send `POST /people`, then send the call again. |
+| `claims_busy` | 503 | A claim waited 5 seconds for its turn, and nothing of it was kept. Wait the seconds in `Retry-After`, then send the same call again. |
 
 [Errors](/api-reference/errors) lists every code.

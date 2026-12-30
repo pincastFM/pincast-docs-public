@@ -56,7 +56,7 @@ Docs: https://docs.pincast.fm. The API reference, with every call: https://docs.
 ### Retries and limits
 - Every call that takes a key is safe to send again. On the three writes, send an `Idempotency-Key` header: a UUID made once per request and sent unchanged with each retry. A replayed answer comes with `Idempotent-Replayed: true`. The same key with a different request answers 422.
 - Send `at` with every collect. Without it, each resend is a new time and counts as another collect.
-- Each key takes 600 calls a minute, and the key from `POST /test-apps` takes 60. On 429 `rate_limited`, 429 `quota_exceeded` or 503 `signin_check_unavailable`, wait the seconds in `Retry-After`, then send the same call once. A 500 is safe to send again later.
+- Each key takes 600 calls a minute, and the key from `POST /test-apps` takes 60. On 429 `rate_limited`, 429 `quota_exceeded` or 503 `signin_check_unavailable` or `claims_busy`, wait the seconds in `Retry-After`, then send the same call once. A 500 is safe to send again later.
 ```
 
 To give your agent tools as well as rules, add the [Pincast MCP server](/guides/mcp-server).

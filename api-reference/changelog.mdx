@@ -11,6 +11,7 @@ The calls at `https://api.pincast.fm/v1`, version 1.2.0. Before the version rule
 
 ### 1.2.0, 2026-12-13
 
+- 2026-12-30: `POST /sets/{set}/claims` can answer 503 `claims_busy`, with `Retry-After`, when a claim has waited 5 seconds for something else that holds the same rows. Nothing of the claim is kept, so send the same call again, with the same `Idempotency-Key` if it had one.
 - 2026-12-20: `GET`, `PUT` and `DELETE /people/{person}/motion`, a signed-in person's answer to their phone's motion question, kept on their Pincast account.
 
 Signed HTTPS webhooks ([guide](/guides/webhooks)), described under top-level `webhooks` in the OpenAPI 3.1 file.
