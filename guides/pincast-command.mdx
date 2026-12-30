@@ -1,6 +1,6 @@
 ---
 title: "The pincast command"
-description: "Make a test app and send sets and collects from your terminal."
+description: "Make a test app, send sets and collects, and test your webhook receiver from your terminal."
 ---
 
 `pincast` is a command for your terminal, and it runs on Node 20.12 or later. It makes a test app with no account, and it sends and reads sets and collects with your key. Signed in with your Pincast account, it also lists the apps you own.
@@ -42,11 +42,13 @@ The app ends after 7 days unless you claim it, by opening the claim link while s
 
 ## Your key
 
-Every command but `init` reads the key from `PINCAST_KEY`, either in the environment or in `.env` in the folder you run it from. `--env-file <file>` names another file. When both hold a key, the one in the environment wins.
+`sets put`, `sets get`, `collect` and `collects` read the key from `PINCAST_KEY`, either in the environment or in `.env` in the folder you run it from. `--env-file <file>` names another file. When both hold a key, the one in the environment wins.
 
 No option takes the key, because a command line ends up in your shell history. The command never prints a key either: anything shaped like one shows as `[key hidden]`, in text and in JSON.
 
 To point the command at another copy of the API, use `--api <address>` or `PINCAST_API`. The address has to use https, or http on your own machine.
+
+A folder's `.env` can come from anyone, so it never decides where a key it doesn't hold is sent. `PINCAST_API` in the file counts only for a `PINCAST_KEY` in the same file, and `pincast init` and `pincast login` never read it. When your key comes from your shell and the file names another address, the command sends nothing and prints the `--api` that would.
 
 ## Sets
 
@@ -78,7 +80,15 @@ pincast collects old-town-lanterns
 
 Both use a test person unless you name one with `--person`. That's `PINCAST_ACTOR` from `.env` when it starts with `test_`, and `test_demo` when it doesn't. A test key collects only for test people. `--source` is `anonymous` (the default) or `logto`.
 
+Each run of `collect` counts one more collect. To make a run safe to repeat, add `--at` with the time of the collect, such as `--at 2026-11-14T15:04:05Z`. The same card, person and time count once.
+
+When Pincast's answer is lost, the collect may have been recorded. The command prints the same collect with its `--at`, and gives it as `error.repeat` with `--json`. Run that one, because the command as you first typed it would count a second collect.
+
 A live key writes real data, so `collect` refuses one unless you add `--live`. With a live key, name the person with `--person`.
+
+## Test your webhook receiver
+
+`pincast webhooks sign --to http://localhost:3000/webhooks` signs a sample event as Pincast does and posts it to your receiver. It posts only to your own machine. It needs no key, only your endpoint's `whsec_` secret in `PINCAST_WEBHOOK_SECRET`, from the environment or `.env`. `--type` picks the event, `--event <file>` sends your own JSON, and `--print` shows the headers and body without sending them. An answer other than a 2xx exits with 10. [Webhooks](/guides/webhooks) has the events and how to check a signature.
 
 ## Your own apps
 
@@ -91,7 +101,7 @@ pincast apps
 
 `pincast apps` lists the apps you own, test and live, and nobody else's: each app's id, its name, its state and, once it's live, its live app's id. `pincast logout` ends the sign-in at id.pincast.fm and removes the file.
 
-The command never prints a token. The sign-in asks only to see the apps you own, and the command renews it on its own. When it ends, `pincast apps` exits with 12 and you run `pincast login` again. Sets and collects still use the key in `PINCAST_KEY`.
+The command never prints a token. The sign-in asks only to see the apps you own, and the command renews it on its own. It goes only to the address you signed in for, which is Pincast's unless you ran `pincast login` with `--api`. When it ends, `pincast apps` exits with 12 and you run `pincast login` again. Sets and collects still use the key in `PINCAST_KEY`.
 
 ## JSON output
 
@@ -134,14 +144,15 @@ The answer never holds the key itself.
 | :- | :- | :- |
 | 0 | | Done |
 | 1 | `failed` | Something unexpected, or an answer the command couldn't read |
-| 2 | `usage` | A command, option or argument it doesn't know, or one that's missing |
-| 3 | `key` | No key, or Pincast refused the key |
+| 2 | `usage` | A command, option or argument it doesn't know, or one that's missing, or an address your key or sign-in doesn't go to |
+| 3 | `key` | No key or webhook secret, or Pincast refused the key |
 | 4 | `refused` | Pincast refused the call as sent. Fix what `fix` names |
 | 5 | `not_found` | The set or card isn't registered |
 | 6 | `wait` | Too many calls. Try again after `retryAfter` seconds, since the command never waits on its own |
-| 7 | `later` | No answer, or a server error. Try again later |
+| 7 | `later` | No answer, a redirect, a server error, or a 4xx with no Pincast code, which something else at that address gave. Check the address, or try again later. For a collect, run the command in `error.repeat` |
 | 8 | `local` | A file or folder on your machine, such as a folder that isn't empty |
 | 9 | `live` | A live key without `--live` |
+| 10 | `receiver` | Your webhook receiver answered with something other than a 2xx |
 | 11 | `waiting` | The person isn't signed in yet. Send their sign-in token, then run the command again |
 | 12 | `signin` | You aren't signed in, or the sign-in ended or lacks a permission. Run `pincast login` |
 | 130 | `stopped` | Stopped with Ctrl-C. If that comes during `init`'s set and collect, the app is kept |

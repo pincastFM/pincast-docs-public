@@ -220,7 +220,13 @@
     {
       "page": "guides/card-table.mdx",
       "n": 20,
-      "first": "UPDATE_GOLDENS=1 npx vitest run",
+      "first": "// The kit's switch: the suite writes its files instead of c",
+      "mark": "runs"
+    },
+    {
+      "page": "guides/card-table.mdx",
+      "n": 21,
+      "first": "npm pkg set scripts.goldens=\"node test/write-goldens.js\"",
       "mark": "runs",
       "seconds": 300
     },
@@ -450,9 +456,17 @@
     {
       "page": "guides/scavenger-hunt.mdx",
       "n": 3,
-      "first": "import { Pincast, testActor } from '@pincast/api'",
+      "first": "import { Pincast, isTestKey } from '@pincast/api'",
       "mark": "skipped",
       "reason": "Server clue check handler module imported by the reader's app router",
+      "syntax": true
+    },
+    {
+      "page": "guides/scavenger-hunt.mdx",
+      "n": 4,
+      "first": "export async function solveStop(stopKey, guess) {",
+      "mark": "skipped",
+      "reason": "Browser module that calls the reader's own server route",
       "syntax": true
     },
     {
@@ -842,7 +856,7 @@
     {
       "page": "quickstart.mdx",
       "n": 9,
-      "first": "UPDATE_GOLDENS=1 npm test",
+      "first": "npm run goldens",
       "mark": "runs",
       "seconds": 300
     },

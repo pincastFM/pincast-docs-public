@@ -177,6 +177,8 @@ Keep `person` in your session. Send it as `actor.id`, with `actor.source` set to
   })
 ```
 
+`at` is when the person collected the card. If your app sends that collect again, send the same `at`, because a new time counts as another collect.
+
 Sending a token for a person who's already linked answers the same link, so a returning person needs no special case. To move cards they collected as a guest, see [Your app's collection and Placecard's](/concepts/collections).
 
 ## What your app receives

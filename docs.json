@@ -122,7 +122,10 @@
           {
             "group": "People",
             "pages": [
-              "POST /people"
+              "POST /people",
+              "GET /people/{person}/motion",
+              "PUT /people/{person}/motion",
+              "DELETE /people/{person}/motion"
             ]
           },
           {

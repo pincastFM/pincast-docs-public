@@ -13,7 +13,7 @@ Placecard is Pincast's card registry. An app registers its card sets and cards, 
 2. Read the key from the environment (`PINCAST_KEY`). It reads `pck_`, the app id, `_`, then a secret. Never open, print or copy `.env`. Code reads `PINCAST_KEY` from the environment, and the `pincast` command reads `.env` itself. An agent that opens `.env` copies the key into its transcript. Never put a secret or restricted key in browser code, an app bundle, a query string, a log or the repository. Browser keys (`pck_<app id>_bk_...`) exist only for reading public sets (`GET /sets/{set}`) from listed web origins (in `X-Pincast-Key`, never a query string).
 3. A key is a test key or a live key. A test key reaches only its own test app and writes only for test people, whose ids start `test_`, such as `test_demo`. A live key writes real data. Signed HTTPS webhooks (Standard Webhooks 1.0.0) deliver `collect.created`, `review.approved`, `review.declined`, `person.deleted` and `webhook.test` events to server endpoints added on the dashboard: https://docs.pincast.fm/guides/webhooks. The card table is a public npm package, `@pincast/placecard-kit`, and it draws what your server fetched: https://docs.pincast.fm/guides/card-table.
 4. To get a test key, run `npx @pincast/cli init my-app` or `npm create pincast`, or make one on the dashboard at https://pincast.fm/developers/dashboard. Both commands save the key in `.env` as `PINCAST_KEY` and never print it. A live key comes from taking the app live on the dashboard. Steps: https://docs.pincast.fm/quickstart. Building on Pincast is free: keys, the card kit, sign-in, test apps and a listing cost nothing. A test app made with no account takes made-up people only and ends after 7 days unless someone claims it. Claiming it accepts the Pincast developer terms (https://pincast.fm/developers/terms).
-5. The API has eight calls: six take the app key, the list of apps is public, and `POST /test-apps` needs no key or account. Check the reference before calling any other path: https://docs.pincast.fm/api-reference/introduction.
+5. The six calls below take the app key. Check the reference before calling any other path: https://docs.pincast.fm/api-reference/introduction.
 6. No API call deletes anything. Retire a card by sending it with `"status": "retired"`; the people who hold it keep it.
 
 ## Three tools, by where the code runs
@@ -24,7 +24,7 @@ Placecard is Pincast's card registry. An app registers its card sets and cards, 
 
 A live key goes only in the command or the package, on a machine you control. Never give one to the MCP server.
 
-## The eight calls
+## Six calls that take the app key
 
 | Call | What it does |
 | :- | :- |
@@ -34,8 +34,6 @@ A live key goes only in the command or the package, on a machine you control. Ne
 | `GET /sets/{set}/collects?actor=<id>` | One person's cards in the set. Repeat `actor` for up to three ids of the same person. |
 | `POST /sets/{set}/claims` | Move a guest's cards to the person who just signed in. |
 | `POST /people` | Link a person who signed in, by their id.pincast.fm ID token. |
-| `GET /apps` | The apps listed on Pincast. Public: no key, and a key sent is ignored. |
-| `POST /test-apps` | Make a test app and its key. No key or account. Its answer holds the key, so an agent makes test apps with `npx @pincast/cli init` instead, which saves the key without printing it. Each call makes a new app, so never send it again after a success. |
 
 A set id is up to 64 characters, each a lowercase letter, a digit, `_` or `-`, starting with a letter or digit. A card needs `key`, `type` and `title`; its `parent` (a tree card's species card) must be in the same call or already registered.
 
@@ -62,6 +60,8 @@ curl -X POST https://api.pincast.fm/v1/sets/central-park-trees/collects \
 
 Three example apps show these rules in working code: a park trail that checks the phone is at the stop (https://github.com/pincastFM/pincast-park-trail-example), a mural walk that checks the code on the plaque (https://github.com/pincastFM/pincast-mural-walk-example) and tour stamps a guide shows as a QR code (https://github.com/pincastFM/pincast-tour-stamps-example). All three: https://docs.pincast.fm/examples.
 
+To build from one, clone it into a new folder inside your own project and work in that folder: `git clone https://github.com/pincastFM/pincast-park-trail-example park-trail`. Don't clone it to `/tmp`, because an agent's commands can be refused outside its project. Leave the clone's `.git` folder where it is.
+
 ## People
 
 - A guest: `actor.id` is the app's guest token for this device, and `actor.source` is `anonymous`. A guest token is never a person's id.
@@ -85,4 +85,4 @@ Every error has one body. Branch on `data.code`, never on `message`. `data.field
 
 - Every call that takes a key is safe to send again. On the three writes, send an `Idempotency-Key`: a UUID made once per request and sent unchanged with each retry. The replayed answer comes with `Idempotent-Replayed: true`, and the same key with a different request answers 422 `idempotency_key_reused`.
 - Send `at` with every collect. Without it, each resend is a new time and counts as another collect.
-- Each key takes 600 calls a minute, counted over the last 60 seconds, and the key from `POST /test-apps` takes 60. On 429 `rate_limited`, 429 `quota_exceeded` or 503 `signin_check_unavailable`, wait the seconds in `Retry-After`, then send the same call once. A 500 is safe to send again later.
+- Each key takes 600 calls a minute, counted over the last 60 seconds, and the test key that `npx @pincast/cli init` saves takes 60. On 429 `rate_limited`, 429 `quota_exceeded` or 503 `signin_check_unavailable`, wait the seconds in `Retry-After`, then send the same call once. A 500 is safe to send again later.

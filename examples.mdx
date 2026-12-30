@@ -20,4 +20,6 @@ npm ci
 npm run dev
 ```
 
+If a coding agent runs these commands, have it start in your own project, so the clone is a new folder inside it, and work in that folder. Claude Code can refuse commands outside its project, such as in `/tmp`. The clone's `.git` folder can stay.
+
 With no key, the app never calls Pincast: the check still runs and says what it would record. To record real collects, run `npm run setup`. It makes a test app with no account and saves the key in `.env` without printing it. Each example's README has the rest, including how to try it on a phone.

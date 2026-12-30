@@ -11,6 +11,8 @@ The calls at `https://api.pincast.fm/v1`, version 1.2.0. Before the version rule
 
 ### 1.2.0, 2026-12-13
 
+- 2026-12-20: `GET`, `PUT` and `DELETE /people/{person}/motion`, a signed-in person's answer to their phone's motion question, kept on their Pincast account.
+
 Signed HTTPS webhooks ([guide](/guides/webhooks)), described under top-level `webhooks` in the OpenAPI 3.1 file.
 
 - Five Standard Webhooks 1.0.0 events (`collect.created`, `review.approved`, `review.declined`, `person.deleted` and `webhook.test`) signed with `webhook-id`, `webhook-timestamp` and `webhook-signature` headers. Payloads are thin: `collect.created` never carries location coordinates, accuracy or presence flags.
@@ -288,6 +290,18 @@ The first version on npm.
 
 `@pincast/api`, a JavaScript client for the API with TypeScript types ([guide](/guides/typed-package)).
 
+### 0.3.0, 2026-12-29
+
+Built from version 1.2.0 of the API file.
+
+- The client no longer follows a redirect. If your `baseUrl` answers with one, set it to the address that answers.
+- `test_person_required` now has the `kind` `refused`. A key with a line break or a space inside it raises `key_invalid` before anything is sent.
+- A 4xx with no code now has the `kind` `later`, except a 413. Placecard gives a code with every refusal, so check your `baseUrl`. A resend queue keeps such a collect and sends it again.
+- In the resend queue, a run stops after two failures in a row, where it stopped at the first. If you wrote your own store, keep `error` whole, because it can now hold `tries`.
+- New methods `getMotion`, `putMotion` and `deleteMotion`, types for the five webhook events, and `browser` as a kind in `keyInfo`.
+- In the resend queue, a collect that can't pass no longer holds up the others, and `queue.problems()` lists each one with its reason.
+- No part of the key can reach an error, its cause or a stored row.
+
 ### 0.2.0, 2026-12-10
 
 Built from version 1.1.0 of the API file.
@@ -303,6 +317,24 @@ The first version on npm.
 ## The command
 
 `@pincast/cli`, the `pincast` command ([guide](/guides/pincast-command)).
+
+### 0.4.0, 2026-12-29
+
+- `PINCAST_API` in a folder's `.env` counts only for a `PINCAST_KEY` in the same file. With the key in your shell, pass the address with `--api`.
+- `pincast apps` sends your sign-in only to the address you ran `pincast login` for. If you use another address, sign in once more with it set.
+- `pincast login` takes `PINCAST_ISSUER` and `PINCAST_CLIENT_ID` from your shell only, and `pincast init` takes `PINCAST_API` from there or from `--api`.
+- A 4xx with no Pincast code exits 7, where it exited 3, 4 or 5. Something else at that address answered, so check the address.
+- `pincast collect` takes `--at` and always sends a time. When the answer is lost, it prints the same collect to run again, which counts once. A date that doesn't exist, such as February 30, is refused.
+- A busy sign-in service, or two runs at once, no longer signs you out.
+- The starter writes its goldens with `npm run goldens`.
+- The starter collects a card. Type the code on a lantern's plaque, and the app's server checks it and records the card for your browser's own guest.
+
+It installs `@pincast/api` 0.3.0.
+
+### 0.3.1, 2026-12-16
+
+- `pincast --help` lists `webhooks sign` again, now that Pincast sends webhooks. Its samples match what Pincast sends: review events always say `live`, and the `person.deleted` sample is a person who signed in, not a guest.
+- The `AGENTS.md` that `pincast init` writes names the five webhook events, says browser keys only read public sets, and tells a coding agent never to open `.env`.
 
 ### 0.3.0, 2026-12-10
 

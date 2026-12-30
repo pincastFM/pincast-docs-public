@@ -88,15 +88,21 @@ export async function recordPartnerVisit({ venueCode, actor, visitedAt }) {
   const cardKey = VENUE_CODES.get(String(venueCode || '').trim().toUpperCase())
   if (!cardKey) return { ok: false, reason: 'invalid_code' }
 
+  // The visitor's phone, or the partner's system, sends the time of the visit, and
+  // the same time on a retry. A time made here would count each try as a visit.
+  if (!visitedAt) return { ok: false, reason: 'time_missing' }
+
   const collect = await pincast.postCollect('harbor-summer-passport', {
     card: cardKey,
     actor,
-    at: visitedAt || new Date().toISOString(),
+    at: visitedAt,
   })
 
   return { ok: true, venue: cardKey, first: collect.first, count: collect.count }
 }
 ```
+
+`actor` is one visitor: a guest token your server keeps in an HTTP-only cookie on their phone, or the person who signed in. Never share one id between visitors. Under a test key, put `test_` in front of the guest token.
 
 ## 4. Award completion rewards and show the passport
 

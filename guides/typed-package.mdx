@@ -3,12 +3,13 @@ title: "The typed package"
 description: "Call the Placecard API from your Node server with @pincast/api: one method for each call, with retries and errors handled."
 ---
 
-`@pincast/api` is a JavaScript client for the Placecard API, with TypeScript types made from the API file. It has no dependencies and runs on Node 20.12 or later, on your server. Each of the eight calls is one method, and the client:
+`@pincast/api` is a JavaScript client for the Placecard API, with TypeScript types made from the API file. It has no dependencies and runs on Node 20.12 or later, on your server. Each of the eleven calls is one method, and the client:
 
 - sends your key in the `X-Pincast-Key` header and nowhere else
 - puts an `Idempotency-Key` on each write
 - waits out a 429 or 503 that says how long to wait
 - raises one kind of error, carrying the API's code, field and fix
+- never follows a redirect, because your key would go with it
 
 ```sh
 npm install @pincast/api
@@ -45,7 +46,7 @@ const { key, claim } = await new Pincast().postTestApp({ name: 'Bird log' })
 
 That answer is the only place the key and the claim link appear whole, so store both before you go on: the key where your server reads it, and `claim.url` for when you want to keep the app past its 7 days. Each call makes a new app, and one source can make 2 every 10 minutes, so make one and keep using it. The [`pincast` command](/guides/pincast-command) does the same from your terminal and saves both in `.env`.
 
-## The eight calls
+## The eleven calls
 
 Each method is named for its operation in the [API reference](/api-reference/introduction), and each takes a last `options` argument: `signal` and `timeoutMs`, plus `idempotencyKey` on the three writes.
 
@@ -57,6 +58,9 @@ Each method is named for its operation in the [API reference](/api-reference/int
 | `getCollects(set, { actor })` | `GET /sets/{set}/collects`: what one person holds in the set |
 | `postClaim(set, { from, to })` | `POST /sets/{set}/claims`: move a guest's cards to a person who signed in |
 | `postPerson(body)` | `POST /people`: link a person who signed in to your app |
+| `getMotion(person)` | `GET /people/{person}/motion`: a signed-in person's answer to their phone's motion question |
+| `putMotion(person, { motion, at })` | `PUT /people/{person}/motion`: keep that answer |
+| `deleteMotion(person)` | `DELETE /people/{person}/motion`: forget that answer |
 | `getApps()` | `GET /apps`: the public list of apps, no key needed |
 | `postTestApp(body)` | `POST /test-apps`: a test app and its key, no key or account needed |
 
@@ -120,6 +124,10 @@ const { person } = await pincast.postPerson({ testPerson: 'test_ana' })
 
 With a live key, send the person's ID token from id.pincast.fm as `{ token }`, and use the `person` it answers as `actor.id` with `source` set to `logto`. Under a test key, `testPerson` stands in for the token and nothing is stored. [Sign people in](/guides/sign-in) has the whole flow.
 
+### getMotion, putMotion and deleteMotion
+
+On an iPhone, a card's light follows the phone's tilt only after the person answers the phone's motion question. These three read, keep and forget that answer on the person's Pincast account, so no app asks twice. `getMotion` answers `{ motion, at }`, with `motion` `yes` or `no` and `at` in milliseconds, or `null` when none is kept. The other two answer `null`. With a live key, link the person with `postPerson` first.
+
 ### getApps
 
 ```js
@@ -160,10 +168,12 @@ try {
 
 | `kind` | When | What to do |
 | :- | :- | :- |
-| `key` | A 401, a 403 other than `person_not_signed_in`, or no key | Fix the key, then send it again |
+| `key` | A 401, a 403 about the key, no key, or a key with a line break or a space inside it | Fix the key, then send it again |
 | `waiting` | 403 `person_not_signed_in` | Link the person with `postPerson`, then send it again |
-| `later` | No answer, a 408, a 429, a 5xx, or 404 `set_not_registered` | Send it again later |
-| `refused` | Any other 4xx | Change the call. As sent, it won't go through |
+| `later` | No answer, a redirect, a 408, a 429, a 5xx, 404 `set_not_registered`, or a 4xx with no code | Send it again later. For a 4xx with no code, check `baseUrl` first |
+| `refused` | 403 `test_person_required`, any other 4xx with a code, and a 413 | Change the call. As sent, it won't go through |
+
+Placecard gives a code with every refusal. A 4xx with no code came from something else at that address, such as a firewall or a host with nothing deployed.
 
 ## Retries
 
@@ -197,9 +207,9 @@ isTestKey(process.env.PINCAST_KEY) // true for a key from a test app
 
 ## Keys stay on your server
 
-The client sends the key only in the `X-Pincast-Key` header, and only on the calls that take one. It never puts the key in an address, an error or a log line.
+The client sends the key only in the `X-Pincast-Key` header, and only on the calls that take one. It never puts the key in an address, an error or a log line. A redirect raises an error instead of being followed: set `baseUrl` to the address that answers.
 
-In a web page, where `window` and `document` exist, `new Pincast()` refuses every key, secret or restricted: it throws a `PincastError` with the code `browser_not_allowed` before any call goes out, because anyone who opens the page could read the key. Call Pincast from your server and keep the key there. With no key, the client still runs in a page for the public list of apps, `getApps()`.
+In a web page, where `window` and `document` exist, `new Pincast()` refuses every key, whatever its kind: it throws a `PincastError` with the code `browser_not_allowed` before any call goes out, because anyone who opens the page could read the key. Call Pincast from your server and keep the key there. With no key, the client still runs in a page for the public list of apps, `getApps()`.
 
 ## Test without Pincast
 
@@ -219,7 +229,7 @@ await mock.close()
 
 ## The resend queue
 
-A visit should never wait on Placecard, and no collect should be lost when Placecard is busy. The optional queue keeps each collect before it sends it. After each send it tries up to 20 that didn't go out, newest first, and stops at the first failure that isn't that collect's own:
+A visit should never wait on Placecard, and no collect should be lost when Placecard is busy. The optional queue keeps each collect before it sends it. After each send it tries up to 20 that didn't go out, newest first:
 
 ```js
 import { ResendQueue } from '@pincast/api/resend-queue'
@@ -228,4 +238,14 @@ const queue = new ResendQueue(pincast)
 await queue.collect('central-park-trees', { card: 'tree:2614648', actor: testActor('Ana') })
 ```
 
-Each kept collect keeps its own `Idempotency-Key`, so a resend never counts twice. After `postPerson` links a person, `queue.release(person)` sends the collects that waited for them. The queue keeps collects in memory by default. For a server that restarts, give it a store on your database with the five methods of `MemoryStore`.
+Each kept collect keeps its own `Idempotency-Key`, so a resend never counts twice. After `postPerson` links a person, `queue.release(person)` sends the collects that waited for them.
+
+The run stops at a refused key, at a 429, and when two collects in a row get no answer, a 5xx or a 4xx with no code. `stopped` in its counts names the failure it ended on. An outage costs two calls a run, and every collect stays unsent until it's over.
+
+A failure that is one collect's own doesn't hold up the others. A refused collect, such as a test key's collect for a real person, is set aside with its error and isn't sent again. A collect whose set isn't registered stays unsent, and the queue goes on past it and counts it in `skipped`. So does one that gets a 5xx every time, once the next collect goes through. `await queue.problems()` lists every collect Placecard hasn't taken that holds an error, each with its reason, so look there when `refused` or `skipped` isn't 0, or when `stopped` names the same error run after run.
+
+The queue keeps collects in memory by default. For a server that restarts, give it a store on your database with the methods of `MemoryStore`. Keep `error` whole, as JSON, because the queue reads back how often a collect failed. The `problems` method is optional.
+
+## Webhook events
+
+The package has a type for the body of each [webhook event](/guides/webhooks). `WebhookEvent` is any of them, its `type` field says which, and `webhookEvents` lists the names. To check a signature, follow the webhooks guide: the package doesn't do that part.

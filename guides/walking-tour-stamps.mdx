@@ -97,10 +97,12 @@ export async function redeemGuideStamp({ token, actor, nowMs = Date.now() }) {
     return { ok: false, reason: 'bad_signature' }
   }
 
+  // The time the guide made the stamp, not the time of the scan. It's the same on
+  // each scan of one stamp, so a retry or a second scan counts once.
   const collect = await pincast.postCollect('harbor-architecture-walk', {
     card: stopKey,
     actor,
-    at: new Date(nowMs).toISOString(),
+    at: new Date(exp - WINDOW_MS).toISOString(),
   })
   return { ok: true, card: stopKey, first: collect.first }
 }
@@ -108,9 +110,11 @@ export async function redeemGuideStamp({ token, actor, nowMs = Date.now() }) {
 
 Pincast never checks the stamp itself. Your server decides whether a stamp is valid, and only then records the collect with `X-Pincast-Key`.
 
+`actor` is one visitor: a guest token your server keeps in an HTTP-only cookie on their phone, or the person who signed in. Under a test key, put `test_` in front of the guest token.
+
 ## Pattern B: self-guided plaque codes
 
-For self-guided walks, print a short code or QR link on a sign, window sticker or printed brochure at each stop. Look up the submitted code on your server, map it to the stop's card `key`, and call `pincast.postCollect`. Rotating a leaked code only changes your server's lookup table; the card `key` in Pincast stays the same, and everyone who already collected it keeps their card.
+For self-guided walks, print a short code or QR link on a sign, window sticker or printed brochure at each stop. Look up the submitted code on your server, map it to the stop's card `key`, and call `pincast.postCollect`. A plaque code has no time in it, so have the phone take the time when the visitor sends the code, keep it until your server's whole answer is here, and send the same time on a retry. The app `npx @pincast/cli init` makes works this way, in `src/check-in.js` and `server/check-in.js`. Rotating a leaked code only changes your server's lookup table; the card `key` in Pincast stays the same, and everyone who already collected it keeps their card.
 
 ## Show the passport and keep cards across tours
 

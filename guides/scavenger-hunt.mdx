@@ -76,7 +76,7 @@ npx @pincast/cli sets put data/hunt-set.json --set downtown-photo-hunt
 When a player submits an answer, scans a stop QR or taps Check in, your server verifies the stop first. Only after your check passes does your server call Pincast with `@pincast/api` (which sends `X-Pincast-Key`, attaches an `Idempotency-Key` on writes and waits out 429 or 503 answers).
 
 ```js server/check-stop.js
-import { Pincast, testActor } from '@pincast/api'
+import { Pincast, isTestKey } from '@pincast/api'
 
 const pincast = new Pincast() // reads PINCAST_KEY from the environment
 
@@ -85,27 +85,60 @@ const STOP_ANSWERS = new Map([
   ['stop:iron-arch', 'GREENPOINT'],
 ])
 
+// One person for each player. guestToken is the random token your server made for
+// this player and keeps in an HTTP-only cookie. Under a test key, ids start test_.
+export function guestActor(guestToken) {
+  const id = isTestKey(process.env.PINCAST_KEY) ? `test_${guestToken}` : guestToken
+  return { id, source: 'anonymous' }
+}
+
+// actor is guestActor(guestToken), or { id: person, source: 'logto' } for someone
+// who signed in, with the person POST /people answered.
 export async function awardStop({ stopKey, guess, actor, solvedAt }) {
   const expected = STOP_ANSWERS.get(stopKey)
   if (!expected || String(guess || '').trim().toUpperCase() !== expected) {
     return { ok: false, reason: 'wrong_answer' }
   }
 
-  // Under a test key, actor ids must start with test_. With a live key,
-  // pass your device guest token ({ id: guestToken, source: 'anonymous' })
-  // or the Logto id returned by POST /people ({ id: personId, source: 'logto' }).
-  const target = actor || testActor('demo')
+  // Never fill these in here. A shared person would hold every player's cards, and
+  // a time made here would be new on each retry, so each retry would count.
+  if (!actor?.id) return { ok: false, reason: 'player_missing' }
+  if (!solvedAt) return { ok: false, reason: 'time_missing' }
+
   const result = await pincast.postCollect('downtown-photo-hunt', {
     card: stopKey,
-    actor: target,
-    at: solvedAt || new Date().toISOString(),
+    actor,
+    at: solvedAt,
   })
 
   return { ok: true, first: result.first, count: result.count }
 }
 ```
 
-Always send `at` on your app's clock. If a player's phone retries the same solve, Pincast treats a collect with the same card, person and timestamp as already recorded instead of double-counting it.
+The phone makes the time once for each solve and keeps it until your server's whole answer is here:
+
+```js src/solve-stop.js
+export async function solveStop(stopKey, guess) {
+  const kept = `solve:${stopKey}:${guess}`
+  const solvedAt = localStorage.getItem(kept) || new Date().toISOString()
+  localStorage.setItem(kept, solvedAt)
+
+  const res = await fetch('/api/solve', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ stopKey, guess, solvedAt }),
+  }).catch(() => null)
+  const body = await res?.json().catch(() => null)
+  // Without the whole answer, or after a 429 or a 5xx, keep the time and send it again.
+  if (body && res.status !== 429 && res.status < 500) localStorage.removeItem(kept)
+  if (!body) throw new Error("Couldn't reach the app. Send your answer again.")
+  return body
+}
+```
+
+Pincast counts the same card, person and time once. When an answer gets lost or cut off and the phone sends the solve again, the time is the same, so the player's count stays at 1.
+
+The app that `npx @pincast/cli init` made already works this way. `server/guest.js` makes the guest token and its cookie, `server/check-in.js` checks a code and records the collect, and `src/check-in.js` keeps the time. To start from it, put your own answers in `server/check-in.js`.
 
 ## 4. Let guests play first, then keep their cards
 

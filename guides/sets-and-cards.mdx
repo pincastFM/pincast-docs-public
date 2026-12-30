@@ -86,7 +86,7 @@ Each card needs a `key`, a `type` and a `title`. The rest is optional. An empty 
 | `rarity` | Your app's own word, up to 32 characters, printed as given. |
 | `foil` | Only `true` makes a foil card. |
 | `image` | An object: `url` (an http or https address of up to 1000 characters), `credit` (up to 300) and `license` (up to 100). |
-| `url` | Where your app plays this card: an http or https address of up to 1000 characters. |
+| `url` | Where your app plays this card: an http or https address of up to 1000 characters. On a test app or a live one, it can be a localhost address, such as `http://localhost:5173/stops/1`. Pincast checks only the length and that it starts with `http://` or `https://`, in lowercase. A localhost address opens only on your own computer, so send the card again with its public address before other people collect it. |
 | `lat`, `lng` | Where the card is. Send both or neither: `lat` from -90 to 90, `lng` from -180 to 180. A number in a string, such as `"40.77945"`, works too. |
 | `data` | A JSON object of up to 8000 characters, for anything else your card's face needs. |
 | `status` | `active` or `retired`. Left out, it's `active`. A retired card stays with the people who hold it and takes no new collects. |

@@ -373,12 +373,25 @@ ttConformance({
 })
 ```
 
-The first run writes the expected markup to `test/goldens`. Read it and commit it, and later runs compare against it. A new app id, theme or face changes that markup, so write it again when you make one:
+The suite compares the table with the expected markup in `test/goldens`. This script writes that markup:
+
+```js test/write-goldens.js
+// The kit's switch: the suite writes its files instead of comparing them
+process.env.UPDATE_GOLDENS = '1'
+const { startVitest } = await import('vitest/node')
+const vitest = await startVitest('test', [], { watch: false })
+await vitest.close()
+```
+
+Give it a name in `package.json`, write the markup, then run the tests:
 
 ```bash
-UPDATE_GOLDENS=1 npx vitest run
+npm pkg set scripts.goldens="node test/write-goldens.js"
+npm run goldens
 npx vitest run
 ```
+
+Read the files in `test/goldens` and commit them. A new app id, theme or face changes the markup, so run `npm run goldens` again when you make one, and read the difference.
 
 ## When something goes wrong
 
@@ -388,6 +401,7 @@ npx vitest run
 | `The API answered 403` | The key is wrong, revoked or expired. |
 | `collects.app: 'x', but the set is y's` | The key belongs to another app. Change the app id in both files. |
 | `not in config.faces` | A card or set names a face your config doesn't declare. Add it to `faces` in both files. |
+| `no golden lantern-walk.table-phone.html` | The expected markup isn't written yet. Run `npm run goldens`. |
 | `Cannot find package 'jsdom'` | Conformance needs `jsdom` as a dev dependency. |
 
 The [kit's contract](https://github.com/pincastFM/placecard-kit-public/blob/main/CONTRACT.md) lists every config key, face, theme token and event.

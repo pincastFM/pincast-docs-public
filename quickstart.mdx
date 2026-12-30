@@ -60,6 +60,8 @@ npm run dev
 
 Open http://localhost:5173. The line at the top reads **Live from the Pincast API.** Ferry Steps is on the table, and the other seven cards are under the Missing chip.
 
+Now collect one yourself. Type `BELL` under **Code on the plaque** and tap **Collect**. The app's server checks the code and records Bell Yard for this browser, and the table changes from the test person's card to yours. The codes and the check are in `server/check-in.js`.
+
 ### If the command printed `curl` commands
 
 Your app is still made when the set or the collect doesn't go through. The command names the one Pincast didn't confirm and prints what's left to send. Run what it printed, from the folder where you ran it. Until the set arrives, the page shows this line in place of cards:
@@ -176,7 +178,7 @@ If a coding agent works in this folder, put the live key in `.env` yourself and 
 3. Write the starter's test snapshots again, because they carry the app id:
 
    ```bash
-   UPDATE_GOLDENS=1 npm test
+   npm run goldens
    ```
 
 4. Send the set and one guest collect with the live key:
@@ -193,11 +195,11 @@ If a coding agent works in this folder, put the live key in `.env` yourself and 
      -d '{ "card": "lantern:ferry-steps", "actor": { "id": "guest-lantern-1", "source": "anonymous" } }'
    ```
 
-5. Restart `npm run dev`. The page shows that guest's card, read through your live key.
+5. Restart `npm run dev`. The page shows that guest's card, read through your live key. Before other people use the app, empty `PINCAST_ACTOR`, because the page shows its cards to anyone who hasn't collected one yet.
 
 ### Make the set your own
 
-The review reads the sets your live key has sent, and the starter's set can't pass as it ships: Lantern Walk is made up, its cards link to example.org, and no card has a place. Change `data/set.json` to your own walk, with your own text, links that go where each card says, and a `lat` and `lng` on every card. Then send it with your live key, as in step 4. [Write a set and its cards](/guides/sets-and-cards) has every field.
+The review reads the sets your live key has sent, and the starter's set can't pass as it ships: Lantern Walk is made up, its cards link to example.org, and no card has a place. Change `data/set.json` to your own walk, and the codes in `server/check-in.js` to match, with your own text, links that go where each card says, and a `lat` and `lng` on every card. Then send it with your live key, as in step 4. [Write a set and its cards](/guides/sets-and-cards) has every field.
 
 ## Where your app stands
 
@@ -219,7 +221,7 @@ To run the starter on that key:
 1. Run `npm create pincast my-app`, then `cd my-app` and `npm ci`. The command makes a test app of its own, which you can ignore: it ends after 7 days.
 2. Put your key in `PINCAST_KEY` in `.env`.
 3. Change `APP.id` in `shared/app.js` to your app's id, which starts `test-`.
-4. Run `UPDATE_GOLDENS=1 npm test`, then the `set -a`, `curl` and `npm run dev` lines from step 3.
+4. Run `npm run goldens`, then the `set -a`, `curl` and `npm run dev` lines from step 3.
 
 ## When something goes wrong
 

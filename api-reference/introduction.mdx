@@ -3,7 +3,7 @@ title: "Overview"
 description: "The address, your key, the order of checks, retries and limits for every Placecard call."
 ---
 
-The Placecard registry takes eight calls. Six take your app's key: five go from your server only, and `GET /sets/{set}` may also go from a web page with a browser key tied to listed web origins. The seventh, the list of apps on Pincast, is public and needs no key. The eighth, `POST /test-apps`, needs no key or account: it makes a test app to try the others with. Each call has its own page in this section, with a request and a response to copy. They're generated from the registry's API description, an OpenAPI 3.1 file that the registry's own tests check against the code, so the pages change when the code does.
+The Placecard registry takes eleven calls. Nine take your app's key: eight go from your server only, and `GET /sets/{set}` may also go from a web page with a browser key tied to listed web origins. The tenth, the list of apps on Pincast, is public and needs no key. The eleventh, `POST /test-apps`, needs no key or account: it makes a test app to try the others with. Each call has its own page in this section, with a request and a response to copy. They're generated from the registry's API description, an OpenAPI 3.1 file that the registry's own tests check against the code, so the pages change when the code does.
 
 The address keeps `/v1`, and inside v1 the API only adds, so code that works today keeps working. Your code should ignore fields and values it doesn't know. [Versions](/api-reference/versioning) has the rule, and the [changelog](/api-reference/changelog) has every change.
 
