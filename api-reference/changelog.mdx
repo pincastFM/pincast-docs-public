@@ -51,6 +51,16 @@ Later that day, the address `https://api.pincast.fm/v1` and the `X-Pincast-Key` 
 
 `@pincast/placecard-kit`, the card table for a Vue 3 app ([guide](/guides/card-table)). It has three lines on npm: the main line, under the `latest` tag; the 1.13 line, under `kit-1-13`, for apps that stay on 1.13; and the 1.6 line, under `kit-1-6`, for apps that stay on 1.6.
 
+### 1.29.0, 2026-12-31
+
+The achievements part: what a person sees when they earn points, the same in every app that gives achievements. A host that doesn't mount it renders what 1.28.0 did.
+
+- `vue` gains `TtEarned`. Hand it the answer your server got when it sent the awards. An answer with points shows a line such as "+2 points" on the card's top edge for 3 seconds. An answer with a badge opens a sheet with the badge's picture, name, sentence and points.
+- `busy` holds everything back while something else has the screen, and `wait` holds only the badges, for example while a story plays. What comes in the meantime is kept and shown once.
+- An award is a badge when its achievement was declared with `celebrate: true`. The part fetches nothing and keeps nothing.
+- Your app sets the colors, the fonts and the words. Import `@pincast/placecard-kit/css/earned.css` where you mount it.
+- `TT_CLASSES` gains the new part's classes. No record changes, no class, token or label is removed, and every golden holds.
+
 ### 1.28.0, 2026-12-30
 
 The sign-in ask: one rule and one pop-up that ask a guest to sign in after they win something, the same in every app. It is always optional for the guest. A host that doesn't turn it on renders what 1.27.0 did.
