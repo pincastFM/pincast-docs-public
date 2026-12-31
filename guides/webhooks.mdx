@@ -14,18 +14,18 @@ Pincast sends five event types:
 | `collect.created` | Placecard records a collect on your app, for a signed-in person or a guest. | Test and live |
 | `review.approved` | Pincast approves your live app's listing review. | Live only |
 | `review.declined` | Pincast declines your live app's listing review, with `data.note` explaining what to fix. | Live only |
-| `person.deleted` | A person deletes their Pincast account, for every active outside app where they signed in or collected as a signed-in person. | Live, plus `test_` people in test |
+| `person.deleted` | A person's Pincast account is deleted, for every outside app that holds them: they signed in there, collected there as a signed-in person, or had a guest's collects joined to their account there. | Live, plus `test_` people in test |
 | `webhook.test` | You tap **Send test event** on an enabled endpoint on the dashboard. | Test and live (never subscribed) |
 
 Payloads are thin:
 
-- `collect.created` carries the app, set, card, parent card (when there is one), actor and collect counts. It never carries location coordinates (`lat`, `lng`), `accuracy` or presence flags. A card with a parent sends one event holding both the card and its parent. Resending the same collect with the same card, actor and `at` keeps the same `webhook-id` and creates no second delivery, and replaying an `Idempotency-Key` creates no second delivery either.
+- `collect.created` carries the app, set, card, parent card (when there is one), actor and collect counts. It never carries location coordinates (`lat`, `lng`), `accuracy` or presence flags. A card with a parent sends one event holding both the card and its parent. Resending the same collect with the same card, actor and `at` keeps the same `webhook-id` and creates no second delivery for 30 days. After that it can be delivered again with the same `webhook-id`, so keep the ids you've handled for as long as you might resend old collects. Replaying an `Idempotency-Key` creates no second delivery either.
 - `review.approved` and `review.declined` never carry reviewer ids or contact addresses. `review.approved` omits `note`.
 - Inside API v1, event payloads only add fields. Your receiver should ignore fields and event types it doesn't know.
 
 Test apps and live apps have separate webhook endpoints and signing secrets, with up to **5 endpoints per mode** (5 on your test app and 5 on your live app). Nothing copies from test to live.
 
-Pincast checks the delivery queue once a minute. You can check the sender's lag without a key at `https://api.pincast.fm/webhooks/health`. That public address is cached for 30 seconds and reports queue lag only, with no app ids, endpoint addresses or secrets.
+Pincast checks the delivery queue once a minute. It sends up to 10 events at once to one endpoint and 20 to one app, and 2 at once to an endpoint whose last delivery failed. Events can arrive out of order. You can check the sender's lag without a key at `https://api.pincast.fm/webhooks/health`. That public address is cached for 30 seconds and reports queue lag only, with no app ids, endpoint addresses or secrets.
 
 ## Add an endpoint
 
@@ -34,7 +34,7 @@ Pincast checks the delivery queue once a minute. You can check the sender's lag 
 3. Enter your receiver's address. It must be a public `https://` address on port 443, with no custom port, no credentials and no fragment. Local and private network addresses (such as `localhost`, `*.local`, `*.internal`, loopback, RFC 1918, link-local and IPv4-mapped private IPv6 ranges) are refused when you save and again when DNS resolves at connect time. Redirects (`3xx`) are refused too.
 4. Pick the events this endpoint should receive (`collect.created`, `review.approved`, `review.declined`, `person.deleted`). In test mode, `review.approved` and `review.declined` never fire because listing reviews apply only to live apps, and `person.deleted` fires only for test people whose ids start `test_`.
 5. Save the endpoint. The dashboard shows its signing secret once, starting with `whsec_`. Copy it right away and put it in your server's environment as `PINCAST_WEBHOOK_SECRET`. Never print a signing secret, commit it to git or put it in browser code. After you close the panel, the dashboard shows only the last four non-padding characters as a hint.
-6. Tap **Send test event** on the endpoint to queue a `webhook.test` delivery. Open **Recent deliveries** on that endpoint to see the status, attempt count and raw JSON body.
+6. Tap **Send test event** on the endpoint to queue a `webhook.test` delivery. An app can send 10 test events a minute and 100 a day, its test and live endpoints together. Open **Recent deliveries** on that endpoint to see the status, attempt count and raw JSON body.
 
 ## Verify signatures
 
@@ -44,7 +44,7 @@ Every delivery carries `content-type: application/json` and three Standard Webho
 | :- | :- |
 | `webhook-id` | The event id (`msg_` followed by 26 lowercase base32 characters). Identical across every retry of the same event. |
 | `webhook-timestamp` | Delivery time in whole Unix seconds at the start of this attempt. |
-| `webhook-signature` | One or two space-delimited `v1,<base64>` HMAC-SHA256 signatures. |
+| `webhook-signature` | One or more space-delimited `v1,<base64>` HMAC-SHA256 signatures, one for each secret that still works. |
 
 How Pincast computes `webhook-signature`:
 
@@ -60,9 +60,9 @@ How Pincast computes `webhook-signature`:
 Tap **Rotate secret** on an endpoint in the dashboard to replace its secret without dropping deliveries:
 
 1. Pincast generates a new `whsec_` secret and shows it once.
-2. For the next **24 hours**, Pincast signs every delivery with both secrets and sends two space-delimited signatures in `webhook-signature`, newest first: `v1,<new> v1,<previous>`.
-3. Put the new `PINCAST_WEBHOOK_SECRET` on your server and deploy within 24 hours. Any Standard Webhooks 1.0.0 verifier accepts the delivery while either secret matches.
-4. After 24 hours, Pincast drops the previous secret and signs only with the new one.
+2. For the next **24 hours**, Pincast signs every delivery with both secrets and sends both signatures in `webhook-signature`, separated by a space, newest first: `v1,<new> v1,<previous>`. If you rotate again in that time, every replaced secret keeps signing until its own 24 hours end. Up to 5 replaced secrets can sign at once, and a rotation past that is refused with `too_many_secrets`.
+3. Put the new `PINCAST_WEBHOOK_SECRET` on your server and deploy within 24 hours. Any Standard Webhooks 1.0.0 verifier accepts the delivery while one of the secrets matches.
+4. Pincast stops signing with a replaced secret 24 hours after you replaced it.
 
 ## Receiver example in Node
 
@@ -191,7 +191,7 @@ Pass `--type` to pick a specific event type, such as `collect.created` or `perso
 
 ## Retries, timeouts, and turn-off
 
-- **Timeout:** each delivery attempt times out after **15 seconds**. Any `2xx` status (`200` to `299`) counts as delivered. Pincast reads at most 4 KB of your response body, so return a short response quickly.
+- **Timeout:** each delivery attempt times out after **15 seconds**. Any `2xx` status (`200` to `299`) counts as delivered as soon as the status arrives. Pincast ignores the response body and closes the connection after 1 second or 4 KB.
 - **Redirects refused:** Pincast never follows `3xx` redirects. Any `300` to `399` response counts as a failed attempt with error `redirect_not_followed`.
 - **Retry schedule:** Pincast makes up to **10 attempts** over about **3 days 4 hours** (9 retries after the first failure), adding up to **10% positive jitter** to each wait. Every retry carries the same `webhook-id` and a fresh `webhook-timestamp` and `webhook-signature`.
 
@@ -209,15 +209,15 @@ Pass `--type` to pick a specific event type, such as `collect.created` or `perso
 | 10 | Delivery marked `failed` (no further retry) |
 
 - **`Retry-After`:** if your receiver returns a valid `Retry-After` header (whole seconds or an HTTP date) longer than the scheduled jittered wait, Pincast waits that long instead, capped at **24 hours**.
-- **Immediate turn-off on `410 Gone`:** returning `410` tells Pincast to turn off the endpoint right away, mark that delivery `failed`, and drop all other pending deliveries for that endpoint.
-- **Automatic turn-off after 10 failures:** when an event fails its 10th attempt and no `2xx` response has landed on that endpoint since the event was created, Pincast turns off the endpoint and drops its remaining pending deliveries. If a newer event already succeeded on that endpoint in the meantime, only the failing delivery is marked `failed` and the endpoint stays enabled.
+- **Immediate turn-off on `410 Gone`:** returning `410` tells Pincast to turn off the endpoint right away, mark that delivery `failed`, and drop its other pending deliveries, except `person.deleted`. If you changed the endpoint's address while the delivery was on its way, the old address's answer is ignored and the event goes to the new one.
+- **Automatic turn-off after 10 failures:** when an event fails its 10th attempt and no `2xx` response has landed on that endpoint since the event was created, Pincast turns off the endpoint and drops its remaining pending deliveries, except `person.deleted`. If a newer event already succeeded on that endpoint in the meantime, only the failing delivery is marked `failed` and the endpoint stays enabled.
 - **Turn-off notice:** when Pincast turns off an endpoint automatically, a banner appears at the top of your app's **Webhooks** tab on the [dashboard](https://pincast.fm/developers/dashboard). When your app has a review contact email on file, Pincast also sends a best-effort email notice to that address.
-- **Delivery history retention:** Pincast keeps completed (`delivered`, `failed` and `dropped`) deliveries, including their signed bodies, for **30 days** in **Recent deliveries**.
-- **Re-enable when fixed:** once your receiver answers `200` again, open your app's **Webhooks** tab on the dashboard and re-enable the endpoint, then tap **Send test event** to confirm delivery.
+- **Delivery history retention:** Pincast keeps completed (`delivered`, `failed` and `dropped`) deliveries, including their signed bodies, for **30 days** in **Recent deliveries**. A `person.deleted` event is removed 30 days after the person was deleted, whether your endpoint took it or not.
+- **Re-enable when fixed:** once your receiver answers `200` again, open your app's **Webhooks** tab on the dashboard and re-enable the endpoint, then tap **Send test event** to confirm delivery. Any `person.deleted` event that was waiting goes out again with 10 new attempts.
 
 ## Handling `person.deleted`
 
-When a person deletes their Pincast account, Pincast queues a `person.deleted` event inside the same database transaction that deletes Pincast's own records, for every active outside app where that person signed in or collected as a signed-in person (`actor.source` set to `logto`). Guest-only anonymous collects do not trigger `person.deleted`, and test apps receive it only for test people (`test_` ids).
+When a person's Pincast account is deleted, Pincast queues a `person.deleted` event inside the same database transaction that deletes Pincast's own records, for every outside app that holds that person: they signed in there, collected there as a signed-in person (`actor.source` set to `logto`), or had a guest's collects joined to their account there. Every other waiting event that names the person is dropped, so nothing about them arrives after it. If your endpoint is off, the event is kept for 30 days and goes out when you turn the endpoint back on. If your app has no endpoint for it, Pincast writes to you instead. Guest-only anonymous collects do not trigger `person.deleted`, and test apps receive it only for test people (`test_` ids).
 
 When your receiver gets `person.deleted`, delete every record your app holds for `data.person.id` within **30 days**. Record the `webhook-id` once your deletion is queued or finished so any retry is handled idempotently.
 

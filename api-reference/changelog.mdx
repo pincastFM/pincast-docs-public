@@ -11,7 +11,9 @@ The calls at `https://api.pincast.fm/v1`, version 1.2.0. Before the version rule
 
 ### 1.2.0, 2026-12-13
 
+- 2026-12-31: webhooks, more reliable delivery ([guide](/guides/webhooks)). One slow or broken receiver no longer holds up other apps. `person.deleted` is kept for 30 days when your endpoint is off, and goes out when you turn it back on. If you rotate a secret twice in a day, every replaced secret keeps signing until its own 24 hours end. A `2xx` counts as soon as its status arrives. **Send test event** is limited to 10 a minute and 100 a day for each app.
 - 2026-12-30: `POST /sets/{set}/claims` can answer 503 `claims_busy`, with `Retry-After`, when a claim has waited 5 seconds for something else that holds the same rows. Nothing of the claim is kept, so send the same call again, with the same `Idempotency-Key` if it had one.
+- 2026-12-29: text that can't be stored, such as a NUL character or half an emoji, answers 400 `field_invalid` and names the field. That covers the words in a set or a card, a person's id (`actor.id` and the `actor` query), a collect's `card`, and a claim's `from` and `to`. Before, some of these answered 500 on every try, and others were taken with a replacement character or answered as if the card didn't exist.
 - 2026-12-20: `GET`, `PUT` and `DELETE /people/{person}/motion`, a signed-in person's answer to their phone's motion question, kept on their Pincast account.
 
 Signed HTTPS webhooks ([guide](/guides/webhooks)), described under top-level `webhooks` in the OpenAPI 3.1 file.
